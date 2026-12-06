@@ -21,10 +21,14 @@
   --accent-soft: rgba(56, 189, 248, 0.14);
   --accent-border: rgba(56, 189, 248, 0.35);
 
+  --prob1-accent: #14b8a6;
+  --prob1-soft: rgba(20, 184, 166, 0.14);
   --prob-accent: #38bdf8;
   --prob-soft: rgba(56, 189, 248, 0.14);
   --inf-accent: #f59e0b;
   --inf-soft: rgba(245, 158, 11, 0.14);
+  --analise-accent: #a855f7;
+  --analise-soft: rgba(168, 85, 247, 0.14);
 
   --success: #22c55e;
   --success-soft: rgba(34, 197, 94, 0.14);
@@ -59,10 +63,14 @@
   --accent-soft: rgba(2, 132, 199, 0.1);
   --accent-border: rgba(2, 132, 199, 0.32);
 
+  --prob1-accent: #0d9488;
+  --prob1-soft: rgba(13, 148, 136, 0.11);
   --prob-accent: #0284c7;
   --prob-soft: rgba(2, 132, 199, 0.1);
   --inf-accent: #d97706;
   --inf-soft: rgba(217, 119, 6, 0.11);
+  --analise-accent: #7e22ce;
+  --analise-soft: rgba(126, 34, 206, 0.11);
 
   --success: #16a34a;
   --success-soft: rgba(22, 163, 74, 0.1);
@@ -77,6 +85,11 @@
   --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
 }
 
+[data-discipline="prob1"] {
+  --accent: var(--prob1-accent);
+  --accent-soft: var(--prob1-soft);
+}
+
 [data-discipline="prob"] {
   --accent: var(--prob-accent);
   --accent-soft: var(--prob-soft);
@@ -85,6 +98,11 @@
 [data-discipline="inf"] {
   --accent: var(--inf-accent);
   --accent-soft: var(--inf-soft);
+}
+
+[data-discipline="analise"] {
+  --accent: var(--analise-accent);
+  --accent-soft: var(--analise-soft);
 }
 
 * {
@@ -183,22 +201,30 @@ button, input, select {
 
 .disc-switcher {
   display: inline-flex;
+  flex-wrap: wrap;
   background: var(--bg-subtle);
   padding: 3px;
   border-radius: 10px;
   border: 1px solid var(--border);
+  gap: 2px;
 }
 
 .disc-pill {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  padding: 0.38rem 0.85rem;
+  padding: 0.38rem 0.78rem;
   border-radius: 7px;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.disc-pill.active[data-disc="prob1"] {
+  background: var(--prob1-soft);
+  color: var(--prob1-accent);
+  box-shadow: inset 0 0 0 1px rgba(20, 184, 166, 0.35);
 }
 
 .disc-pill.active[data-disc="prob"] {
@@ -211,6 +237,12 @@ button, input, select {
   background: var(--inf-soft);
   color: var(--inf-accent);
   box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+
+.disc-pill.active[data-disc="analise"] {
+  background: var(--analise-soft);
+  color: var(--analise-accent);
+  box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.35);
 }
 
 .btn {
@@ -313,8 +345,14 @@ button, input, select {
 
 .home-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.4rem;
+}
+
+@media (max-width: 720px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .disc-card {
@@ -334,12 +372,20 @@ button, input, select {
   border-color: var(--border-strong);
 }
 
+.disc-card.prob1-card {
+  border-top: 3px solid var(--prob1-accent);
+}
+
 .disc-card.prob-card {
   border-top: 3px solid var(--prob-accent);
 }
 
 .disc-card.inf-card {
   border-top: 3px solid var(--inf-accent);
+}
+
+.disc-card.analise-card {
+  border-top: 3px solid var(--analise-accent);
 }
 
 .disc-card h2 {

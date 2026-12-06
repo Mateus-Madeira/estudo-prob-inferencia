@@ -397,6 +397,376 @@
     draw();
   }
 
+  // 5. Visualizador de Árvore de Bayes (Probabilidade 1)
+  function renderBayesTreeVisualizer(container) {
+    var preset = 'disease';
+    var pD = 0.005;
+    var pPosD = 0.95;
+    var pPosNotD = 0.01;
+
+    function applyPreset(name) {
+      preset = name;
+      if (name === 'disease') {
+        pD = 0.005; pPosD = 0.95; pPosNotD = 0.01;
+      } else if (name === 'bertrand') {
+        pD = 1 / 3; pPosD = 1.0; pPosNotD = 0.25;
+      } else if (name === 'machines') {
+        pD = 0.30; pPosD = 0.04; pPosNotD = 0.02429;
+      }
+    }
+
+    function draw() {
+      var W = 500, H = 225;
+      var pNotD = 1 - pD;
+      var pJoint1 = pD * pPosD;
+      var pJoint2 = pNotD * pPosNotD;
+      var pEv = pJoint1 + pJoint2;
+      var pPost = pEv > 0 ? (pJoint1 / pEv) : 0;
+
+      var labelD = preset === 'bertrand' ? 'Caixa OO' : (preset === 'machines' ? 'Máq. A' : 'Doente D');
+      var labelNotD = preset === 'bertrand' ? 'OP ou PP' : (preset === 'machines' ? 'B ou C' : 'Sadio Dᶜ');
+      var labelEv = preset === 'bertrand' ? '1ª Ouro' : (preset === 'machines' ? 'Defeito' : 'Teste +');
+
+      container.innerHTML =
+        '<div class="viz-card">' +
+          '<div class="viz-header">' +
+            '<strong>Intuição Visual: Árvore de Probabilidade Total & Bayes</strong>' +
+            '<div class="viz-controls">' +
+              '<button class="btn btn-sm ' + (preset === 'disease' ? 'btn-primary' : '') + '" data-bp="disease">Doença Rara</button>' +
+              '<button class="btn btn-sm ' + (preset === 'bertrand' ? 'btn-primary' : '') + '" data-bp="bertrand">Caixas de Bertrand</button>' +
+              '<button class="btn btn-sm ' + (preset === 'machines' ? 'btn-primary' : '') + '" data-bp="machines">3 Máquinas</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="viz-controls">' +
+            '<label class="viz-control-group">Prior P(A): <strong>' + (pD * 100).toFixed(1) + '%</strong>' +
+              '<input type="range" min="0.5" max="80" step="0.5" value="' + (pD * 100).toFixed(1) + '" data-b-pd/></label>' +
+            '<label class="viz-control-group">P(E|A): <strong>' + (pPosD * 100).toFixed(0) + '%</strong>' +
+              '<input type="range" min="1" max="100" step="1" value="' + (pPosD * 100).toFixed(0) + '" data-b-ppd/></label>' +
+            '<label class="viz-control-group">P(E|Aᶜ): <strong>' + (pPosNotD * 100).toFixed(1) + '%</strong>' +
+              '<input type="range" min="0.5" max="60" step="0.5" value="' + (pPosNotD * 100).toFixed(1) + '" data-b-ppnd/></label>' +
+          '</div>' +
+          '<div class="viz-svg-wrap">' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
+              '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="rgba(15,23,42,0.35)"/>' +
+              '<line x1="55" y1="112" x2="195" y2="56" stroke="#14b8a6" stroke-width="2.5"/>' +
+              '<line x1="55" y1="112" x2="195" y2="168" stroke="#64748b" stroke-width="2"/>' +
+              '<line x1="195" y1="56" x2="355" y2="34" stroke="#22c55e" stroke-width="2.5"/>' +
+              '<line x1="195" y1="56" x2="355" y2="82" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+              '<line x1="195" y1="168" x2="355" y2="144" stroke="#f59e0b" stroke-width="2.5"/>' +
+              '<line x1="195" y1="168" x2="355" y2="194" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+              '<circle cx="55" cy="112" r="5" fill="#e2e8f0"/>' +
+              '<circle cx="195" cy="56" r="5" fill="#14b8a6"/>' +
+              '<circle cx="195" cy="168" r="5" fill="#94a3b8"/>' +
+              '<text x="105" y="72" fill="#5eead4" font-size="11" font-weight="700">' + labelD + ' (' + (pD * 100).toFixed(1) + '%)</text>' +
+              '<text x="102" y="158" fill="#cbd5e1" font-size="11">' + labelNotD + ' (' + (pNotD * 100).toFixed(1) + '%)</text>' +
+              '<text x="242" y="38" fill="#86efac" font-size="11">' + labelEv + ' (' + (pPosD * 100).toFixed(0) + '%)</text>' +
+              '<text x="242" y="148" fill="#fcd34d" font-size="11">' + labelEv + ' (' + (pPosNotD * 100).toFixed(1) + '%)</text>' +
+              '<text x="365" y="38" fill="#86efac" font-size="11" font-weight="700">Conj: ' + (pJoint1 * 100).toFixed(2) + '%</text>' +
+              '<text x="365" y="148" fill="#fcd34d" font-size="11" font-weight="700">Conj: ' + (pJoint2 * 100).toFixed(2) + '%</text>' +
+              '<rect x="352" y="176" width="138" height="36" rx="7" fill="rgba(20,184,166,0.18)" stroke="#14b8a6"/>' +
+              '<text x="362" y="198" fill="#5eead4" font-size="12" font-weight="700">P(A|' + labelEv + ') = ' + (pPost * 100).toFixed(1) + '%</text>' +
+            '</svg>' +
+          '</div>' +
+          '<div class="viz-note">Probabilidade total P(' + labelEv + ') = <strong>' + (pEv * 100).toFixed(2) + '%</strong>. Posterior P(A | ' + labelEv + ') = ' + (pJoint1 * 100).toFixed(2) + '% / ' + (pEv * 100).toFixed(2) + '% = <strong>' + (pPost * 100).toFixed(1) + '%</strong>.</div>' +
+        '</div>';
+
+      container.querySelectorAll('[data-bp]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          applyPreset(b.getAttribute('data-bp'));
+          draw();
+        });
+      });
+      var s1 = container.querySelector('[data-b-pd]');
+      var s2 = container.querySelector('[data-b-ppd]');
+      var s3 = container.querySelector('[data-b-ppnd]');
+      if (s1) s1.addEventListener('input', function () { preset = 'custom'; pD = Number(s1.value) / 100; draw(); });
+      if (s2) s2.addEventListener('input', function () { preset = 'custom'; pPosD = Number(s2.value) / 100; draw(); });
+      if (s3) s3.addEventListener('input', function () { preset = 'custom'; pPosNotD = Number(s3.value) / 100; draw(); });
+    }
+    draw();
+  }
+
+  // 6. Visualizador de Poder do Teste, α e β (Inferência I7)
+  function renderPowerTestVisualizer(container) {
+    var alpha = 0.05;
+    var n = 25;
+    var delta = 0.30; // p1 - p0 (ex: 0.8 - 0.5)
+
+    function normalCdf(z) {
+      var t = 1 / (1 + 0.2316419 * Math.abs(z));
+      var d = 0.3989423 * Math.exp(-z * z / 2);
+      var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+      return z > 0 ? 1 - p : p;
+    }
+
+    function draw() {
+      var W = 500, H = 220, pad = 28;
+      var zCrit = alpha === 0.01 ? 2.576 : (alpha === 0.10 ? 1.645 : 1.96);
+      var se0 = 0.5 / Math.sqrt(n);
+      var p1 = 0.5 + delta;
+      var se1 = Math.sqrt(p1 * (1 - p1) / n);
+      var critHi = 0.5 + zCrit * se0;
+      var critLo = 0.5 - zCrit * se0;
+      var power = (1 - normalCdf((critHi - p1) / se1)) + normalCdf((critLo - p1) / se1);
+      var beta = Math.max(0, 1 - power);
+
+      var xMin = 0.2, xMax = 1.05;
+      var yMax = 5.2;
+      function sx(x) { return pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad); }
+      function sy(y) { return H - pad - (y / yMax) * (H - 2 * pad); }
+
+      var pts0 = [], pts1 = [], rejHi = [], betaPts = [];
+      for (var i = 0; i <= 140; i++) {
+        var x = xMin + (i / 140) * (xMax - xMin);
+        var d0 = pdfNormal((x - 0.5) / se0) / se0;
+        var d1 = pdfNormal((x - p1) / se1) / se1;
+        var y0 = Math.min(yMax, d0 * 0.75);
+        var y1 = Math.min(yMax, d1 * 0.75);
+        pts0.push((i === 0 ? 'M' : 'L') + sx(x).toFixed(1) + ',' + sy(y0).toFixed(1));
+        pts1.push((i === 0 ? 'M' : 'L') + sx(x).toFixed(1) + ',' + sy(y1).toFixed(1));
+        if (x >= critHi) rejHi.push([sx(x), sy(y0), sx(x), sy(y1)]);
+        if (x >= critLo && x <= critHi) betaPts.push([sx(x), sy(y1)]);
+      }
+
+      var betaPath = '';
+      if (betaPts.length > 1) {
+        betaPath = 'M' + betaPts[0][0].toFixed(1) + ',' + sy(0).toFixed(1) + ' ' +
+          betaPts.map(function (pt) { return 'L' + pt[0].toFixed(1) + ',' + pt[1].toFixed(1); }).join(' ') +
+          ' L' + betaPts[betaPts.length - 1][0].toFixed(1) + ',' + sy(0).toFixed(1) + ' Z';
+      }
+
+      var powerPath = '';
+      if (rejHi.length > 1) {
+        powerPath = 'M' + rejHi[0][0].toFixed(1) + ',' + sy(0).toFixed(1) + ' ' +
+          rejHi.map(function (pt) { return 'L' + pt[2].toFixed(1) + ',' + pt[3].toFixed(1); }).join(' ') +
+          ' L' + rejHi[rejHi.length - 1][0].toFixed(1) + ',' + sy(0).toFixed(1) + ' Z';
+      }
+
+      container.innerHTML =
+        '<div class="viz-card">' +
+          '<div class="viz-header">' +
+            '<strong>Intuição Visual: Erro Tipo I (α), Erro Tipo II (β) e Poder (1 - β)</strong>' +
+            '<div class="viz-controls">' +
+              '<button class="btn btn-sm ' + (alpha === 0.01 ? 'btn-primary' : '') + '" data-pa="0.01">α = 1%</button>' +
+              '<button class="btn btn-sm ' + (alpha === 0.05 ? 'btn-primary' : '') + '" data-pa="0.05">α = 5%</button>' +
+              '<button class="btn btn-sm ' + (alpha === 0.10 ? 'btn-primary' : '') + '" data-pa="0.10">α = 10%</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="viz-controls">' +
+            '<label class="viz-control-group">Tamanho amostral n = <strong>' + n + '</strong>' +
+              '<input type="range" min="10" max="100" step="5" value="' + n + '" data-pn/></label>' +
+            '<label class="viz-control-group">Alternativa p₁ = <strong>' + p1.toFixed(2) + '</strong> (H₀: p₀ = 0,50)' +
+              '<input type="range" min="0.05" max="0.45" step="0.05" value="' + delta.toFixed(2) + '" data-pd/></label>' +
+          '</div>' +
+          '<div class="viz-svg-wrap">' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
+              '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="rgba(15,23,42,0.35)"/>' +
+              (betaPath ? '<path d="' + betaPath + '" fill="rgba(245,158,11,0.28)"/>' : '') +
+              (powerPath ? '<path d="' + powerPath + '" fill="rgba(34,197,94,0.28)"/>' : '') +
+              '<line x1="' + pad + '" y1="' + sy(0) + '" x2="' + (W - pad) + '" y2="' + sy(0) + '" stroke="#64748b" stroke-width="1.2"/>' +
+              '<line x1="' + sx(critHi).toFixed(1) + '" y1="16" x2="' + sx(critHi).toFixed(1) + '" y2="' + sy(0) + '" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4 3"/>' +
+              '<path d="' + pts0.join(' ') + '" fill="none" stroke="#94a3b8" stroke-width="2"/>' +
+              '<path d="' + pts1.join(' ') + '" fill="none" stroke="#22c55e" stroke-width="2.4"/>' +
+              '<text x="' + sx(0.5).toFixed(1) + '" y="22" text-anchor="middle" fill="#cbd5e1" font-size="11">H₀ (p₀=0,5)</text>' +
+              '<text x="' + sx(p1).toFixed(1) + '" y="22" text-anchor="middle" fill="#86efac" font-size="11">H₁ (p₁=' + p1.toFixed(2) + ')</text>' +
+              '<text x="' + (sx(critHi) + 6).toFixed(1) + '" y="40" fill="#fca5a5" font-size="10">Corte ' + critHi.toFixed(3) + '</text>' +
+            '</svg>' +
+          '</div>' +
+          '<div class="viz-note">Região crítica bilateral para p̂: fora de [' + critLo.toFixed(3) + '; ' + critHi.toFixed(3) + ']. Sob p₁ = ' + p1.toFixed(2) + ': <strong>β = ' + (beta * 100).toFixed(1) + '%</strong> e <strong>Poder (1 - β) = ' + (power * 100).toFixed(1) + '%</strong>.</div>' +
+        '</div>';
+
+      container.querySelectorAll('[data-pa]').forEach(function (b) {
+        b.addEventListener('click', function () { alpha = Number(b.getAttribute('data-pa')); draw(); });
+      });
+      var sn = container.querySelector('[data-pn]');
+      var sd = container.querySelector('[data-pd]');
+      if (sn) sn.addEventListener('input', function () { n = Number(sn.value); draw(); });
+      if (sd) sd.addEventListener('input', function () { delta = Number(sd.value); draw(); });
+    }
+    draw();
+  }
+
+  // 7. Visualizador de Polinômio de Taylor (Análise na Reta)
+  function renderTaylorApproxVisualizer(container) {
+    var fnName = 'cos';
+    var deg = 4;
+
+    function fact(k) {
+      var res = 1;
+      for (var i = 2; i <= k; i++) res *= i;
+      return res;
+    }
+
+    function evalFn(x) {
+      if (fnName === 'cos') return Math.cos(x);
+      if (fnName === 'sin') return Math.sin(x);
+      if (fnName === 'exp') return Math.exp(x);
+      return Math.log(1 + x);
+    }
+
+    function evalTaylor(x, n) {
+      var sum = 0;
+      for (var k = 0; k <= n; k++) {
+        if (fnName === 'cos') {
+          if (k % 2 === 0) sum += ((k / 2) % 2 === 0 ? 1 : -1) * Math.pow(x, k) / fact(k);
+        } else if (fnName === 'sin') {
+          if (k % 2 === 1) sum += (((k - 1) / 2) % 2 === 0 ? 1 : -1) * Math.pow(x, k) / fact(k);
+        } else if (fnName === 'exp') {
+          sum += Math.pow(x, k) / fact(k);
+        } else if (k >= 1) {
+          sum += (k % 2 === 1 ? 1 : -1) * Math.pow(x, k) / k;
+        }
+      }
+      return sum;
+    }
+
+    function draw() {
+      var W = 500, H = 225, pad = 28;
+      var xMin = fnName === 'log' ? -0.75 : -3.2;
+      var xMax = fnName === 'log' ? 1.4 : 3.2;
+      var yMin = fnName === 'exp' ? -0.5 : -2.2;
+      var yMax = fnName === 'exp' ? 6.0 : 2.2;
+      var xProbe = fnName === 'log' ? 0.5 : 1.0;
+
+      function sx(x) { return pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad); }
+      function sy(y) {
+        var clamped = Math.max(yMin - 0.5, Math.min(yMax + 0.5, y));
+        return H - pad - ((clamped - yMin) / (yMax - yMin)) * (H - 2 * pad);
+      }
+
+      var ptsF = [], ptsP = [];
+      for (var i = 0; i <= 120; i++) {
+        var x = xMin + (i / 120) * (xMax - xMin);
+        ptsF.push((i === 0 ? 'M' : 'L') + sx(x).toFixed(1) + ',' + sy(evalFn(x)).toFixed(1));
+        ptsP.push((i === 0 ? 'M' : 'L') + sx(x).toFixed(1) + ',' + sy(evalTaylor(x, deg)).toFixed(1));
+      }
+
+      var errVal = Math.abs(evalFn(xProbe) - evalTaylor(xProbe, deg));
+
+      container.innerHTML =
+        '<div class="viz-card">' +
+          '<div class="viz-header">' +
+            '<strong>Intuição Visual: Polinômio de Taylor Pₙ(x) em x₀ = 0</strong>' +
+            '<div class="viz-controls">' +
+              '<button class="btn btn-sm ' + (fnName === 'cos' ? 'btn-primary' : '') + '" data-tfn="cos">cos(x)</button>' +
+              '<button class="btn btn-sm ' + (fnName === 'sin' ? 'btn-primary' : '') + '" data-tfn="sin">sen(x)</button>' +
+              '<button class="btn btn-sm ' + (fnName === 'exp' ? 'btn-primary' : '') + '" data-tfn="exp">eˣ</button>' +
+              '<button class="btn btn-sm ' + (fnName === 'log' ? 'btn-primary' : '') + '" data-tfn="log">ln(1+x)</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="viz-controls">' +
+            '<label class="viz-control-group">Grau do polinômio n = <strong>' + deg + '</strong>' +
+              '<input type="range" min="1" max="9" step="1" value="' + deg + '" data-tdeg/></label>' +
+          '</div>' +
+          '<div class="viz-svg-wrap">' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
+              '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="rgba(15,23,42,0.35)"/>' +
+              '<line x1="' + pad + '" y1="' + sy(0).toFixed(1) + '" x2="' + (W - pad) + '" y2="' + sy(0).toFixed(1) + '" stroke="#475569" stroke-width="1"/>' +
+              '<line x1="' + sx(0).toFixed(1) + '" y1="' + pad + '" x2="' + sx(0).toFixed(1) + '" y2="' + (H - pad) + '" stroke="#475569" stroke-width="1"/>' +
+              '<path d="' + ptsF.join(' ') + '" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>' +
+              '<path d="' + ptsP.join(' ') + '" fill="none" stroke="#a855f7" stroke-width="2.6"/>' +
+              '<circle cx="' + sx(xProbe).toFixed(1) + '" cy="' + sy(evalFn(xProbe)).toFixed(1) + '" r="4" fill="#e2e8f0"/>' +
+              '<circle cx="' + sx(xProbe).toFixed(1) + '" cy="' + sy(evalTaylor(xProbe, deg)).toFixed(1) + '" r="4" fill="#a855f7"/>' +
+              '<text x="' + (pad + 6) + '" y="22" fill="#cbd5e1" font-size="11">--- f(x) exata   — Pₙ(x) grau ' + deg + '</text>' +
+            '</svg>' +
+          '</div>' +
+          '<div class="viz-note">Em x = ' + xProbe + ': |f(' + xProbe + ') - P_' + deg + '(' + xProbe + ')| = <strong>' + errVal.toExponential(2) + '</strong>. Aumente n para ver a convergência local (e note em ln(1+x) que fora de (-1, 1] a série diverge!).</div>' +
+        '</div>';
+
+      container.querySelectorAll('[data-tfn]').forEach(function (b) {
+        b.addEventListener('click', function () { fnName = b.getAttribute('data-tfn'); draw(); });
+      });
+      var sd = container.querySelector('[data-tdeg]');
+      if (sd) sd.addEventListener('input', function () { deg = Number(sd.value); draw(); });
+    }
+    draw();
+  }
+
+  // 8. Visualizador de Somas Superior e Inferior de Riemann (Análise na Reta)
+  function renderRiemannSumsVisualizer(container) {
+    var fnName = 'x2';
+    var nParts = 6;
+
+    function evalFn(x) {
+      if (fnName === 'x2') return x * x;
+      if (fnName === 'sin') return Math.sin(Math.PI * x);
+      return 1 / (1 + x);
+    }
+
+    function exactIntegral() {
+      if (fnName === 'x2') return 1 / 3;
+      if (fnName === 'sin') return 2 / Math.PI;
+      return Math.LN2;
+    }
+
+    function draw() {
+      var W = 500, H = 225, pad = 32;
+      var xMin = 0, xMax = 1, yMin = 0, yMax = 1.1;
+      function sx(x) { return pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad); }
+      function sy(y) { return H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad); }
+
+      var h = 1 / nParts;
+      var lowerSum = 0, upperSum = 0;
+      var lowerRects = '', upperRects = '';
+
+      for (var i = 0; i < nParts; i++) {
+        var a = i * h, b = (i + 1) * h;
+        var minV = Infinity, maxV = -Infinity;
+        for (var k = 0; k <= 20; k++) {
+          var v = evalFn(a + (k / 20) * h);
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
+        }
+        lowerSum += minV * h;
+        upperSum += maxV * h;
+
+        var rx = sx(a), rw = sx(b) - sx(a);
+        lowerRects += '<rect x="' + rx.toFixed(1) + '" y="' + sy(minV).toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + (sy(0) - sy(minV)).toFixed(1) + '" fill="rgba(168,85,247,0.30)" stroke="#a855f7" stroke-width="1"/>';
+        upperRects += '<rect x="' + rx.toFixed(1) + '" y="' + sy(maxV).toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + (sy(0) - sy(maxV)).toFixed(1) + '" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="3 2"/>';
+      }
+
+      var curvePts = [];
+      for (var j = 0; j <= 100; j++) {
+        var x = j / 100;
+        curvePts.push((j === 0 ? 'M' : 'L') + sx(x).toFixed(1) + ',' + sy(evalFn(x)).toFixed(1));
+      }
+
+      var exact = exactIntegral();
+      container.innerHTML =
+        '<div class="viz-card">' +
+          '<div class="viz-header">' +
+            '<strong>Intuição Visual: Somas Inferior s(f,P) e Superior S(f,P) em [0, 1]</strong>' +
+            '<div class="viz-controls">' +
+              '<button class="btn btn-sm ' + (fnName === 'x2' ? 'btn-primary' : '') + '" data-rfn="x2">x²</button>' +
+              '<button class="btn btn-sm ' + (fnName === 'sin' ? 'btn-primary' : '') + '" data-rfn="sin">sen(πx)</button>' +
+              '<button class="btn btn-sm ' + (fnName === 'inv' ? 'btn-primary' : '') + '" data-rfn="inv">1/(1+x)</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="viz-controls">' +
+            '<label class="viz-control-group">Subintervalos n = <strong>' + nParts + '</strong>' +
+              '<input type="range" min="2" max="24" step="1" value="' + nParts + '" data-rn/></label>' +
+          '</div>' +
+          '<div class="viz-svg-wrap">' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
+              '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="rgba(15,23,42,0.35)"/>' +
+              lowerRects + upperRects +
+              '<line x1="' + pad + '" y1="' + sy(0) + '" x2="' + (W - pad) + '" y2="' + sy(0) + '" stroke="#64748b" stroke-width="1.2"/>' +
+              '<path d="' + curvePts.join(' ') + '" fill="none" stroke="#f8fafc" stroke-width="2.2"/>' +
+              '<text x="' + (pad + 6) + '" y="20" fill="#d8b4fe" font-size="11">Roxo: s(f,P)   Tracejado azul: S(f,P)</text>' +
+            '</svg>' +
+          '</div>' +
+          '<div class="viz-note">s(f,P) = <strong>' + lowerSum.toFixed(4) + '</strong> ≤ ∫₀¹ f(x)dx = <strong>' + exact.toFixed(4) + '</strong> ≤ S(f,P) = <strong>' + upperSum.toFixed(4) + '</strong> · Diferença S - s = <strong>' + (upperSum - lowerSum).toFixed(4) + '</strong></div>' +
+        '</div>';
+
+      container.querySelectorAll('[data-rfn]').forEach(function (b) {
+        b.addEventListener('click', function () { fnName = b.getAttribute('data-rfn'); draw(); });
+      });
+      var sr = container.querySelector('[data-rn]');
+      if (sr) sr.addEventListener('input', function () { nParts = Number(sr.value); draw(); });
+    }
+    draw();
+  }
+
   window.StatVisualizers = {
     mount: function (type, container, options) {
       if (!container) return;
@@ -404,6 +774,10 @@
       else if (type === 'samplingDist') renderSamplingDistVisualizer(container);
       else if (type === 'ci') renderConfidenceIntervalVisualizer(container);
       else if (type === 'likelihood') renderLikelihoodVisualizer(container);
+      else if (type === 'bayesTree') renderBayesTreeVisualizer(container);
+      else if (type === 'powerTest') renderPowerTestVisualizer(container);
+      else if (type === 'taylorApprox') renderTaylorApproxVisualizer(container);
+      else if (type === 'riemannSums') renderRiemannSumsVisualizer(container);
     }
   };
 })();

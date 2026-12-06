@@ -4,11 +4,13 @@
 
   var defaultState = {
     theme: 'dark',
-    discipline: null, // null (home), 'prob', 'inf'
+    discipline: null, // null (home), 'prob1', 'prob', 'inf', 'analise'
     activeTab: 'trail', // 'trail' | 'interpretations' | 'summaries'
     activeModuleByDisc: {
+      prob1: 'p1_m1',
       prob: 'p1',
-      inf: 'i1'
+      inf: 'i1',
+      analise: 'a1'
     },
     activeStepByModule: {}, // moduleId -> stepIdx (0..steps.length para Fase 2)
     optionOrders: {}, // questionId -> [origIdx0, origIdx1, ...]
@@ -16,6 +18,8 @@
     hintsRevealed: {}, // questionId -> number (0..3)
     reviewMode: false
   };
+
+  var VALID_DISCIPLINES = ['prob1', 'prob', 'inf', 'analise'];
 
   function loadState() {
     try {
@@ -33,7 +37,7 @@
       var parsed = JSON.parse(raw);
       return {
         theme: parsed.theme === 'light' ? 'light' : 'dark',
-        discipline: parsed.discipline === 'prob' || parsed.discipline === 'inf' ? parsed.discipline : null,
+        discipline: VALID_DISCIPLINES.indexOf(parsed.discipline) >= 0 ? parsed.discipline : null,
         activeTab: parsed.activeTab || 'trail',
         activeModuleByDisc: Object.assign({}, defaultState.activeModuleByDisc, parsed.activeModuleByDisc || {}),
         activeStepByModule: parsed.activeStepByModule || {},

@@ -2028,6 +2028,398 @@
             ]
           }
         ]
+      },
+
+      // =========================================================================
+      // I7 — IC ASSINTÓTICO E TESTES DE HIPÓTESES VIA EMV
+      // =========================================================================
+      {
+        id: 'i7',
+        title: 'IC Assintótico e Testes de Hipóteses via EMV',
+        listRef: 'IC Assintótico & Testes via EMV',
+        description: 'Construa intervalos de confiança por múltiplas estratégias (Wald, Transformação/Delta, Pivotal e Deviance) e domine os testes de hipóteses via EMV (Wald, Razão de Verossimilhanças e Escore), poder e melhorias.',
+        steps: [
+          {
+            id: 'i7_d1',
+            shortTitle: 'IC via EMV (4 Estratégias)',
+            title: 'Degrau 1 · Estratégias de IC: Wald, Transformação, Pivotal e Deviance',
+            concept: {
+              body: r`<p>Para construir um $\text{IC}(\theta;\; 1-\alpha)$ a partir do EMV $\hat{\theta}$ (e testar mais de uma estratégia para o mesmo modelo), dispomos de quatro caminhos principais:</p>
+              <ul>
+                <li><strong>1. IC de Wald</strong>: usa $\hat{\theta} \stackrel{\text{ass}}{\sim} N(\theta,\; I_n(\hat{\theta})^{-1})$, dando $\hat{\theta} \pm z_{\alpha/2}\frac{1}{\sqrt{I_n(\hat{\theta})}}$. É simétrico, mas pode invadir valores fora do domínio (ex: limite inferior negativo para $\lambda > 0$ ou $p < 0$).</li>
+                <li><strong>2. IC via Transformação (Método Delta)</strong>: aplica-se uma função monótona sem restrição de sinal (como $\psi = \ln\lambda$ ou $\psi = \text{logit}(p)$), constrói-se o IC de Wald para $\psi$ e volta-se com a inversa ($e^{\text{IC}_\psi}$ ou $\text{expit}$).</li>
+                <li><strong>3. IC Pivotal Exato</strong>: quando há quantidade pivotal exata (ex: $\frac{\sum Y_i^2}{\sigma^2}$ na Rayleigh, $2n\lambda\bar{Y}$ na Exponencial, $\ln Y_i$ na Log-Normal), não depende de $n \to \infty$.</li>
+                <li><strong>4. IC da Deviance (Verossimilhança Perfilada)</strong>: $\{\theta : 2[\ell(\hat{\theta}) - \ell(\theta)] \le \chi^2_{1,\, 1-\alpha}\}$. Nunca sai do espaço paramétrico e capta a assimetria da verossimilhança.</li>
+              </ul>`,
+              intuition: r`O IC de Wald aproxima a log-verossimilhança por uma parábola simétrica; já o IC da Deviance corta a curva real $2[\ell(\hat{\theta})-\ell(\theta)]$ na altura $\chi^2_{1,\, 1-\alpha}$!`
+            },
+            example: {
+              title: 'Exemplo Guiado · Exponencial(λ): Wald vs. Pivotal Exato',
+              body: r`<p>Seja $Y_1,\dots,Y_n \stackrel{\text{iid}}{\sim} \text{Exp}(\lambda)$ com $\hat{\lambda} = 1/\bar{Y}$ e $I_n(\lambda) = n/\lambda^2$.</p>
+              <p><strong>Estratégia 1 (Wald)</strong>: $I_n(\hat{\lambda})^{-1} = \hat{\lambda}^2/n \implies \text{IC}_{\text{Wald}} = \hat{\lambda} \pm z_{\alpha/2}\frac{\hat{\lambda}}{\sqrt{n}}$ (pode ficar negativo se $n < z_{\alpha/2}^2$!).</p>
+              <p><strong>Estratégia 2 (Pivotal Exato)</strong>: $2n\lambda\bar{Y} \sim \chi^2_{2n} \implies \text{IC} = \left[\frac{\chi^2_{2n,\, \alpha/2}}{2n\bar{Y}};\; \frac{\chi^2_{2n,\, 1-\alpha/2}}{2n\bar{Y}}\right]$, sempre positivo e exato para qualquer $n$.</p>`
+            },
+            fixations: [
+              {
+                id: 'i7_d1_f1',
+                level: 1,
+                source: 'Aquecimento · Wald e Transformação em Poisson / Bernoulli',
+                prompt: r`Para $Y_1,\dots,Y_n \stackrel{\text{iid}}{\sim} \text{Poisson}(\lambda)$ ($\hat{\lambda} = \bar{Y}$), qual é o IC de Wald $95\%$ e por que uma estratégia alternativa via $\psi = \ln\lambda$ costuma ser melhor quando $\bar{Y}$ é pequeno?`,
+                hints: [
+                  r`Na Poisson, $I_1(\lambda) = 1/\lambda \implies I_n(\hat{\lambda}) = n/\bar{Y}$.`,
+                  r`Calcule a variância assintótica de $\ln\hat{\lambda}$ pelo Método Delta com $g(\lambda) = \ln\lambda$.`
+                ],
+                options: [
+                  r`$\bar{Y} \pm 1{,}96\sqrt{\bar{Y}/n}$; usando $\psi = \ln\lambda$, o IC $\exp\left(\ln\bar{Y} \pm 1{,}96\sqrt{1/(n\bar{Y})}\right)$ respeita a assimetria e garante limite inferior $> 0$.`,
+                  r`$\bar{Y} \pm 1{,}96\sqrt{n/\bar{Y}}$; a transformação $\ln\lambda$ serve apenas para tornar o IC mais largo.`,
+                  r`$\bar{Y} \pm 1{,}96 \frac{\bar{Y}}{\sqrt{n}}$; a transformação $\ln\lambda$ não altera os limites do intervalo.`,
+                  r`$\frac{1}{\bar{Y}} \pm 1{,}96\sqrt{\bar{Y}/n}$; apenas o IC de Wald garante $\lambda > 0$.`
+                ],
+                correctIndex: 0,
+                explanation: {
+                  idea: r`No IC de Wald direto para $\lambda$, $\bar{Y} - 1{,}96\sqrt{\bar{Y}/n}$ pode ser negativo quando $\bar{Y}$ é próximo de $0$.`,
+                  steps: [
+                    r`Como $I_n(\lambda) = n/\lambda$, $\text{Var}_{ass}(\hat{\lambda}) = \lambda/n \implies \text{IC}_{\text{Wald}} = \bar{Y} \pm 1{,}96\sqrt{\bar{Y}/n}$.`,
+                    r`Para $g(\lambda) = \ln\lambda$, $g'(\lambda) = 1/\lambda \implies \text{Var}_{ass}(\ln\bar{Y}) = \frac{1}{\lambda^2}\cdot\frac{\lambda}{n} = \frac{1}{n\lambda}$.`,
+                    r`Exponenciando o IC de $\ln\lambda$, obtemos $\bar{Y}\exp\left(\pm 1{,}96/\sqrt{n\bar{Y}}\right) > 0$.`
+                  ],
+                  pitfalls: r`Confundir $I_n(\lambda) = n/\lambda$ com a variância assintótica $\lambda/n$, ou esquecer de exponenciar os limites ao voltar de $\ln\lambda$ para $\lambda$.`
+                }
+              },
+              {
+                id: 'i7_d1_f2',
+                level: 2,
+                source: 'Aplicação · Rayleigh, Log-Normal e Gama',
+                prompt: r`Sobre o EMV e duas estratégias de IC em distribuições clássicas, assinale a afirmação CORRETA:`,
+                hints: [
+                  r`Na Rayleigh $f(y;\sigma) = \frac{y}{\sigma^2}e^{-y^2/(2\sigma^2)}$, qual é a distribuição de $Y_i^2/(2\sigma^2)$?`,
+                  r`Na Log-Normal, $\ln Y_i \sim N(\mu,\sigma^2)$; na Gama($\alpha,\beta$), há forma fechada para ambos os parâmetros?`
+                ],
+                options: [
+                  r`Na Gama($\alpha,\beta$), tanto $\hat{\alpha}$ quanto $\hat{\beta}$ possuem forma fechada e pivotal $\chi^2$ exato.`,
+                  r`Na Inversa Gaussiana($\mu,\sigma^2$), não existe forma fechada para o EMV de $\mu$.`,
+                  r`Na Log-Normal($\mu,\sigma^2$), o IC exato para $\mu$ usa diretamente $\bar{Y}$ na distribuição $t_{n-1}$ sem aplicar logaritmo.`,
+                  r`Na Rayleigh($\sigma$), $\hat{\sigma} = \sqrt{\frac{1}{2n}\sum Y_i^2}$ permite IC de Wald ($\hat{\sigma} \pm z_{\alpha/2}\frac{\hat{\sigma}}{\sqrt{4n}}$) e IC Pivotal exato via $\frac{\sum Y_i^2}{\sigma^2} \sim \chi^2_{2n}$.`
+                ],
+                correctIndex: 3,
+                explanation: {
+                  idea: r`Na Rayleigh, $W_i = Y_i^2/\sigma^2 \sim \text{Exp}(1/2) = \chi^2_2$, o que dá uma soma $\chi^2_{2n}$ exata além da aproximação de Wald.`,
+                  steps: [
+                    r`$\ell(\sigma) = \sum \ln y_i - 2n\ln\sigma - \frac{1}{2\sigma^2}\sum y_i^2 \implies \hat{\sigma} = \sqrt{\frac{\sum Y_i^2}{2n}}$ e $I_n(\sigma) = \frac{4n}{\sigma^2}$.`,
+                    r`Pelo IC de Wald: $\hat{\sigma} \pm z_{\alpha/2}\frac{\hat{\sigma}}{2\sqrt{n}}$. Pelo Pivotal exato: $\frac{\sum Y_i^2}{\sigma^2} \sim \chi^2_{2n} \implies \sigma \in \left[\sqrt{\frac{\sum Y_i^2}{\chi^2_{2n,\,1-\alpha/2}}};\; \sqrt{\frac{\sum Y_i^2}{\chi^2_{2n,\,\alpha/2}}}\right]$.`
+                  ],
+                  pitfalls: r`Na Log-Normal, o pivotal $t_{n-1}$ vale para $\overline{\ln Y}$, nunca para $\bar{Y}$; na Gama, $\hat{\alpha}$ exige solução numérica (digama); na Inversa Gaussiana, $\hat{\mu} = \bar{Y}$ é fechado.`
+                }
+              }
+            ]
+          },
+          {
+            id: 'i7_d2',
+            shortTitle: 'Testes de Hipóteses e Poder',
+            title: 'Degrau 2 · Fundamentos de Testes de Hipóteses, Erros Tipo I/II e Poder',
+            concept: {
+              body: r`<p>Em um teste de $H_0: \theta = \theta_0$ contra $H_1: \theta \neq \theta_0$:</p>
+              <ul>
+                <li><strong>Erro Tipo I ($\alpha$)</strong>: rejeitar $H_0$ quando $H_0$ é verdadeira. O nível de significância $\alpha = P(\text{Rejeitar } H_0 \mid H_0)$ fixa a <strong>região crítica</strong>.</li>
+                <li><strong>Erro Tipo II ($\beta$)</strong>: não rejeitar $H_0$ quando $H_1$ é verdadeira ($\theta = \theta_1$).</li>
+                <li><strong>Poder do Teste ($\pi(\theta_1) = 1 - \beta$)</strong>: probabilidade de rejeitar $H_0$ corretamente quando $\theta = \theta_1$: $\pi(\theta_1) = P(\text{Amostra cair na Região Crítica} \mid \theta = \theta_1)$.</li>
+              </ul>`,
+              intuition: r`Você usa $H_0$ para construir a cerca (região crítica de tamanho $\alpha$). Depois, para calcular o poder em um valor específico $\theta_1$ de $H_1$, você troca a distribuição para $\theta_1$ e mede quanta massa cai fora da cerca!`
+            },
+            example: {
+              title: 'Exemplo Guiado · Poder do Teste Binomial (H₀: p = 0,5 em p = 0,8)',
+              body: r`<p>Para $X \sim \text{Bin}(n=25, p)$ e $\alpha = 0{,}05$ ($z_{0{,}025} = 1{,}96$), testamos $H_0: p = 0{,}5$ vs $H_1: p \neq 0{,}5$.</p>
+              <p><strong>1. Região Crítica (sob $H_0$)</strong>: $EP_0 = \sqrt{\frac{0{,}5\cdot 0{,}5}{25}} = 0{,}10$. Rejeitamos $H_0$ se $|\hat{p} - 0{,}5| > 1{,}96(0{,}10) = 0{,}196$, isto é, $\hat{p} < 0{,}304$ ou $\hat{p} > 0{,}696$.</p>
+              <p><strong>2. Poder em $p = 0{,}8$</strong>: agora $EP_1 = \sqrt{\frac{0{,}8\cdot 0{,}2}{25}} = 0{,}08$. Logo:</p>
+              $$\text{Poder}(0{,}8) = P(\hat{p} < 0{,}304 \mid p=0{,}8) + P(\hat{p} > 0{,}696 \mid p=0{,}8) \approx 0 + P\left(Z > \frac{0{,}696 - 0{,}8}{0{,}08}\right) = P(Z > -1{,}30) \approx 90{,}3\%.$$`
+            },
+            fixations: [
+              {
+                id: 'i7_d2_f1',
+                level: 1,
+                source: 'Aquecimento · Trade-off α, β e n',
+                prompt: r`Em um teste de hipóteses com nível $\alpha$ fixo, o que acontece com o Erro Tipo II ($\beta$) e com o Poder ($1-\beta$) quando aumentamos o tamanho amostral $n$?`,
+                hints: [
+                  r`Aumentar $n$ estreita as distribuições de $\hat{\theta}$ tanto sob $H_0$ quanto sob $H_1$, diminuindo a sobreposição entre elas.`
+                ],
+                options: [
+                  r`$\beta$ aumenta e o poder diminui, pois mais dados aumentam o ruído.`,
+                  r`$\beta$ diminui e o poder ($1-\beta$) aumenta, sem precisar aumentar $\alpha$.`,
+                  r`Tanto $\alpha$ quanto $\beta$ permanecem idênticos, pois dependem só de $\theta_1 - \theta_0$.`,
+                  r`O poder vai a $\alpha$ quando $n \to \infty$.`
+                ],
+                correctIndex: 1,
+                explanation: {
+                  idea: r`Com $\alpha$ fixo, só é possível reduzir simultaneamente a sobreposição sob $H_1$ aumentando a informação amostral $n$.`,
+                  steps: [
+                    r`A distância crítica encolhe como $1/\sqrt{n}$ em torno de $\theta_0$, enquanto o erro padrão sob $\theta_1$ também cai como $1/\sqrt{n}$.`,
+                    r`Assim, a distribuição sob $\theta_1$ afasta-se em unidades de desvio padrão da região de aceitação, reduzindo $\beta$ e elevando o poder $1-\beta \to 1$.`
+                  ],
+                  pitfalls: r`Para $n$ fixo, reduzir $\alpha$ aumenta $\beta$; mas aumentando $n$ com $\alpha$ fixo, $\beta$ cai e o poder sobe.`
+                }
+              },
+              {
+                id: 'i7_d2_f2',
+                level: 2,
+                source: 'Aplicação · Poder do Teste Binomial em p = 0,8',
+                prompt: r`No teste bilateral $H_0: p = 0{,}5$ vs $H_1: p \neq 0{,}5$ com $n = 100$ e $\alpha = 0{,}05$ ($z_{0{,}025} = 1{,}96$), qual é o erro padrão usado para achar a região crítica vs. o erro padrão usado para calcular o poder em $p = 0{,}8$?`,
+                hints: [
+                  r`A região crítica é calibrada supondo $H_0$ ($p=0{,}5$) verdadeira.`,
+                  r`O poder em $p=0{,}8$ é uma probabilidade calculada supondo $p=0{,}8$ verdadeiro.`
+                ],
+                options: [
+                  r`Ambos usam $\sqrt{\hat{p}(1-\hat{p})/100}$ diretamente.`,
+                  r`Região crítica usa $EP_1 = 0{,}04$; poder usa $EP_0 = 0{,}05$.`,
+                  r`O poder é igual a $1 - \alpha = 0{,}95$ independentemente de $p = 0{,}8$.`,
+                  r`Região crítica usa $EP_0 = \sqrt{0{,}5\cdot 0{,}5/100} = 0{,}05$ (corte $\hat{p} > 0{,}598$); poder em $p=0{,}8$ usa $EP_1 = \sqrt{0{,}8\cdot 0{,}2/100} = 0{,}04$ (dando $z = \frac{0{,}598-0{,}8}{0{,}04} = -5{,}05 \implies \text{Poder} > 99{,}99\%$).`
+                ],
+                correctIndex: 3,
+                explanation: {
+                  idea: r`Um erro clássico no cálculo de poder é esquecer de trocar a variância de $p_0(1-p_0)$ para $p_1(1-p_1)$ ao avaliar a probabilidade sob $H_1$.`,
+                  steps: [
+                    r`Sob $H_0: p = 0{,}5$, $EP_0 = \sqrt{0{,}25/100} = 0{,}05$, logo rejeitamos se $\hat{p} < 0{,}402$ ou $\hat{p} > 0{,}598$.`,
+                    r`Sob $p = 0{,}8$, $EP_1 = \sqrt{0{,}16/100} = 0{,}04$, então $P(\hat{p} > 0{,}598 \mid p=0{,}8) \approx P(Z > -5{,}05) > 99{,}99\%$.`
+                  ],
+                  pitfalls: r`Confundir Poder ($1-\beta$) com Confiança ($1-\alpha$) ou usar $EP_0$ nos dois passos.`
+                }
+              }
+            ]
+          },
+          {
+            id: 'i7_d3',
+            shortTitle: 'Wald, TRV e Escore',
+            title: 'Degrau 3 · A Tríade Assintótica via EMV: Wald, TRV (Deviance) e Escore',
+            concept: {
+              body: r`<p>Para testar $H_0: \theta = \theta_0$ vs $H_1: \theta \neq \theta_0$ em modelos regulares, há três testes equivalentes assintoticamente ($\xrightarrow{d} \chi^2_1$ sob $H_0$):</p>
+              <ul>
+                <li><strong>Teste de Wald</strong>: $W = (\hat{\theta} - \theta_0)^2 \, I_n(\hat{\theta})$ (mede a distância horizontal entre $\hat{\theta}$ e $\theta_0$ ponderada pela curvatura em $\hat{\theta}$).</li>
+                <li><strong>Teste da Razão de Verossimilhanças (TRV / Deviance)</strong>: $D = -2\ln\Lambda = 2\big[\ell(\hat{\theta}) - \ell(\theta_0)\big]$ (mede a distância vertical na log-verossimilhança).</li>
+                <li><strong>Teste Escore (Rao)</strong>: $S = \frac{[U(\theta_0)]^2}{I_n(\theta_0)}$, onde $U(\theta_0) = \ell'(\theta_0)$ (mede a inclinação da log-verossimilhança no ponto nulo $\theta_0$ — <strong>não exige calcular o EMV $\hat{\theta}$!</strong>).</li>
+              </ul>`,
+              intuition: r`Imagine o pico da montanha $\ell(\hat{\theta})$ e o ponto $\theta_0$: <strong>Wald</strong> mede quanto $\hat{\theta}$ está longe de $\theta_0$ no chão; <strong>TRV</strong> mede o quanto você desce de altitude; <strong>Escore</strong> mede o quão íngreme é a ladeira em $\theta_0$.`
+            },
+            visualizer: { type: 'powerTest' },
+            example: {
+              title: 'Exemplo Guiado · Tríade na Poisson(λ) para H₀: λ = λ₀',
+              body: r`<p>Na $\text{Poisson}(\lambda)$ temos $\hat{\lambda} = \bar{Y}$, $U(\lambda) = \frac{n\bar{Y}}{\lambda} - n = \frac{n(\bar{Y}-\lambda)}{\lambda}$ e $I_n(\lambda) = \frac{n}{\lambda}$.</p>
+              <ul>
+                <li><strong>Wald</strong>: $W = (\bar{Y}-\lambda_0)^2 \frac{n}{\bar{Y}}$.</li>
+                <li><strong>Escore</strong>: $S = \frac{[n(\bar{Y}-\lambda_0)/\lambda_0]^2}{n/\lambda_0} = \frac{n(\bar{Y}-\lambda_0)^2}{\lambda_0}$.</li>
+                <li><strong>TRV (Deviance)</strong>: $D = 2n\left[\bar{Y}\ln\left(\frac{\bar{Y}}{\lambda_0}\right) - (\bar{Y} - \lambda_0)\right]$.</li>
+              </ul>
+              <p>Rejeita-se $H_0$ ao nível $\alpha$ se a estatística escolhida superar $\chi^2_{1,\, 1-\alpha}$ (ex: $3{,}841$ para $\alpha=5\%$).</p>`
+            },
+            fixations: [
+              {
+                id: 'i7_d3_f1',
+                level: 1,
+                source: 'Aquecimento · Propriedades de Wald, TRV e Escore',
+                prompt: r`Qual propriedade distingue corretamente os testes de Wald, da Razão de Verossimilhanças (TRV) e Escore?`,
+                hints: [
+                  r`Pense em qual teste avalia tudo apenas em $\theta_0$ e qual permanece igual mesmo se trocarmos $\theta$ por $\psi = \ln\theta$.`
+                ],
+                options: [
+                  r`O teste de Wald não depende de $I_n(\theta)$ e o TRV exige $n < 10$.`,
+                  r`Apenas o teste Escore é invariante a reparametrizações não-lineares, enquanto o TRV não é.`,
+                  r`O teste Escore usa só $\theta_0$ (não exige encontrar $\hat{\theta}$); Wald usa $\hat{\theta}$; e o TRV é invariante a qualquer reparametrização bijetora $g(\theta)$.`,
+                  r`Em amostras finitas, Wald, TRV e Escore produzem sempre exatamente o mesmo valor numérico.`
+                ],
+                correctIndex: 2,
+                explanation: {
+                  idea: r`Embora tenham a mesma distribuição limite $\chi^2_1$ quando $n \to \infty$, os três testes diferem em custo computacional e invariância finita.`,
+                  steps: [
+                    r`<strong>Escore</strong>: avalia $U(\theta_0)$ e $I_n(\theta_0)$ apenas sob $H_0$, útil quando o EMV irrestrito é difícil de otimizar.`,
+                    r`<strong>TRV</strong>: compara $\sup_\theta \ell(\theta)$ com $\ell(\theta_0)$, logo uma reparametrização $\psi = g(\theta)$ deixa ambos os valores de $\ell$ intactos (invariante!).`,
+                    r`<strong>Wald</strong>: depende da parametrização em amostras finitas (testar $\sigma=1$ vs $\sigma^2=1$ muda o valor de $W$!).`
+                  ],
+                  pitfalls: r`Achar que $W = D = S$ exatamente para $n$ finito (em geral são números distintos, embora próximos quando $n$ é grande).`
+                }
+              },
+              {
+                id: 'i7_d3_f2',
+                level: 2,
+                source: 'Aplicação · TRV na Exponencial(λ)',
+                prompt: r`Para $Y_1,\dots,Y_n \stackrel{\text{iid}}{\sim} \text{Exp}(\lambda)$ ($f(y;\lambda)=\lambda e^{-\lambda y}$), qual é a estatística do Teste da Razão de Verossimilhanças $D = 2[\ell(\hat{\lambda}) - \ell(\lambda_0)]$ para $H_0: \lambda = \lambda_0$ vs $H_1: \lambda \neq \lambda_0$?`,
+                hints: [
+                  r`Escreva $\ell(\lambda) = n\ln\lambda - \lambda \sum y_i$ e lembre que $\sum y_i = n\bar{Y} = n/\hat{\lambda}$.`
+                ],
+                options: [
+                  r`$D = 2n\left[\ln\left(\frac{\lambda_0}{\hat{\lambda}}\right) + \frac{\hat{\lambda}}{\lambda_0}\right]$`,
+                  r`$D = \frac{n(\hat{\lambda} - \lambda_0)^2}{\lambda_0^2}$`,
+                  r`$D = n\left(\frac{\hat{\lambda}}{\lambda_0} - 1\right)^2$`,
+                  r`$D = 2n\left[\ln\left(\frac{\hat{\lambda}}{\lambda_0}\right) + \frac{\lambda_0}{\hat{\lambda}} - 1\right] \stackrel{\text{ass}}{\sim} \chi^2_1$`
+                ],
+                correctIndex: 3,
+                explanation: {
+                  idea: r`Substituímos $\sum y_i = n/\hat{\lambda}$ em $\ell(\hat{\lambda}) - \ell(\lambda_0)$ e multiplicamos por $2$.`,
+                  steps: [
+                    r`$\ell(\hat{\lambda}) = n\ln\hat{\lambda} - \hat{\lambda}(n/\hat{\lambda}) = n\ln\hat{\lambda} - n$.`,
+                    r`$\ell(\lambda_0) = n\ln\lambda_0 - \lambda_0(n/\hat{\lambda}) = n\ln\lambda_0 - n\frac{\lambda_0}{\hat{\lambda}}$.`,
+                    r`Logo $D = 2[\ell(\hat{\lambda}) - \ell(\lambda_0)] = 2n\left[\ln\left(\frac{\hat{\lambda}}{\lambda_0}\right) + \frac{\lambda_0}{\hat{\lambda}} - 1\right] \ge 0$, com $D \xrightarrow{d} \chi^2_1$ sob $H_0$.`
+                  ],
+                  pitfalls: r`Note que $\frac{n(\hat{\lambda}-\lambda_0)^2}{\lambda_0^2}$ é o teste Escore (e com $\hat{\lambda}^2$ no denominador é Wald), não o TRV!`
+                }
+              }
+            ]
+          }
+        ],
+        complexes: [
+          {
+            id: 'i7_cx1',
+            title: 'Teste Escore para σ = 1 na Normal e Melhorias Finitas',
+            represents: 'Arquétipo: Teste Escore com parâmetro de perturbação μ e calibração finita',
+            statement: r`Seja $Y_1, \dots, Y_n \stackrel{\text{iid}}{\sim} N(\mu, \sigma^2)$ com $\mu$ desconhecido (parâmetro de perturbação). Desejamos construir um teste Escore para $H_0: \sigma = 1$ (isto é, $\sigma^2 = 1$) contra $H_1: \sigma \neq 1$.`,
+            checkpoints: [
+              {
+                id: 'i7_cx1_s1',
+                title: 'Etapa 1: Escore perfilado sob H₀ (μ̂₀ = Ȳ)',
+                prompt: r`Parametrizando em $\theta = (\mu, v)$ com $v = \sigma^2$, a log-verossimilhança é $\ell(\mu, v) = -\frac{n}{2}\ln(2\pi v) - \frac{1}{2v}\sum(y_i - \mu)^2$. Avaliando sob $H_0$ ($v_0 = 1$, $\hat{\mu}_0 = \bar{Y}$), quanto vale o componente escore $U_v(\hat{\mu}_0, 1)$?`,
+                hints: [
+                  r`Derive $\ell(\mu, v)$ parcialmente em relação a $v$.`,
+                  r`Substitua $\mu = \bar{Y}$ e $v = 1$, escrevendo $\sum(Y_i-\bar{Y})^2 = n\hat{\sigma}^2$.`
+                ],
+                options: [
+                  r`$U_v(\bar{Y}, 1) = \frac{n}{2}\left(\hat{\sigma}^2 - 1\right)$, onde $\hat{\sigma}^2 = \frac{1}{n}\sum_{i=1}^n (Y_i - \bar{Y})^2$`,
+                  r`$U_v(\bar{Y}, 1) = n(\bar{Y} - 1)$`,
+                  r`$U_v(\bar{Y}, 1) = \frac{n}{2}(1 - \hat{\sigma}^2)^2$`,
+                  r`$U_v(\bar{Y}, 1) = \sum (Y_i - \bar{Y})$`
+                ],
+                correctIndex: 0,
+                explanation: {
+                  idea: r`Na Normal, $\mu$ e $\sigma^2$ são ortogonais na matriz de Informação de Fisher ($I_{\mu v} = 0$), então o EMV restrito de $\mu$ sob $H_0$ continua sendo $\bar{Y}$.`,
+                  steps: [
+                    r`$\frac{\partial \ell}{\partial v} = -\frac{n}{2v} + \frac{1}{2v^2}\sum_{i=1}^n (y_i - \mu)^2$.`,
+                    r`Em $(\mu, v) = (\bar{Y}, 1)$: $U_v(\bar{Y}, 1) = -\frac{n}{2} + \frac{n\hat{\sigma}^2}{2} = \frac{n}{2}(\hat{\sigma}^2 - 1)$.`
+                  ],
+                  pitfalls: r`Trocar $v=\sigma^2$ por $\sigma$ na derivada sem ajustar o fator $2\sigma$ (aqui derivar em $v=\sigma^2$ simplifica muito a álgebra!).`
+                }
+              },
+              {
+                id: 'i7_cx1_s2',
+                title: 'Etapa 2: Estatística Escore S e comportamento em amostras pequenas',
+                prompt: r`Sabendo que $I_{vv}(\mu, v) = \frac{n}{2v^2}$ e $I_{\mu v} = 0$, obtemos $S = \frac{U_v(\bar{Y}, 1)^2}{I_{vv}(\bar{Y}, 1)} = \frac{n}{2}(\hat{\sigma}^2 - 1)^2 \stackrel{\text{ass}}{\sim} \chi^2_1$. Por que esse teste pode ter nível empírico distorcido quando $n$ é pequeno?`,
+                hints: [
+                  r`Lembre que $E[\hat{\sigma}^2] = \frac{n-1}{n}\sigma^2 < \sigma^2$ e que a distribuição de $\hat{\sigma}^2$ é assimétrica à direita ($\chi^2_{n-1}$).`
+                ],
+                options: [
+                  r`Porque $\bar{Y}$ é inconsistente para $\mu$ quando $\sigma = 1$.`,
+                  r`Porque $\hat{\sigma}^2$ tem viés $-\frac{1}{n}$ em amostras finitas e distribuição $\chi^2_{n-1}$ assimétrica (não Normal), fazendo o erro Tipo I empírico diferir de $\alpha$ para $n$ pequeno.`,
+                  r`Porque a matriz de Informação de Fisher na Normal é zero.`,
+                  r`Porque sob $H_0$ a estatística $S$ converge para $N(0,1)$ em vez de $\chi^2_1$.`
+                ],
+                correctIndex: 1,
+                explanation: {
+                  idea: r`A aproximação assintótica $\chi^2_1$ supõe $n$ grande o suficiente para a normalidade de $\hat{\sigma}^2$, o que demora devido à assimetria da $\chi^2_{n-1}$ e ao divisor $n$ em vez de $n-1$.`,
+                  steps: [
+                    r`Sob $H_0$, $n\hat{\sigma}^2 \sim \chi^2_{n-1}$, logo $E[\hat{\sigma}^2] = \frac{n-1}{n} \neq 1$ e a curtose/assimetria são grandes para $n$ pequeno.`
+                  ],
+                  pitfalls: r`Assumir que todo teste assintótico mantém exatamente o nível $\alpha$ nominal para $n=10$ ou $n=15$.`
+                }
+              },
+              {
+                id: 'i7_cx1_s3',
+                title: 'Etapa 3: Como melhorar o teste para σ = 1 na Normal?',
+                prompt: r`Qual sugestão teórica melhora diretamente a qualidade (tamanho e/ou aproximação) desse teste para $H_0: \sigma = 1$ na Normal?`,
+                hints: [
+                  r`Na Normal, conhecemos a distribuição EXATA de $(n-1)S^2/\sigma^2$! Além disso, transformar $\psi = \ln\sigma^2$ estabiliza e simetriza a verossimilhança.`
+                ],
+                options: [
+                  r`Trocar o teste Escore pela estatística $\bar{Y}$, que não depende de $\sigma$.`,
+                  r`Substituir $n$ por $n/2$ na fórmula de $S$ mantendo o quantil da $\chi^2_1$.`,
+                  r`Usar o teste exato baseado no pivotal $(n-1)S^2 \sim \chi^2_{n-1}$ (ou, assintoticamente, usar o TRV / reparametrizar para $\ln\sigma^2$ / aplicar correção de Bartlett ou bootstrap).`,
+                  r`Ignorar $\mu$ fixando $\mu = 0$ mesmo quando $\mu$ é desconhecido.`
+                ],
+                correctIndex: 2,
+                explanation: {
+                  idea: r`Na família Normal há uma estatística pivotal exata $\chi^2_{n-1}$; em modelos sem pivotal exato, reparametrização logarítmica, TRV ou correção de Bartlett aceleram a convergência.`,
+                  steps: [
+                    r`<strong>Melhoria exata</strong>: rejeitar $H_0$ quando $(n-1)S^2 < \chi^2_{n-1,\,\alpha/2}$ ou $> \chi^2_{n-1,\,1-\alpha/2}$ (nível exato $\alpha$ para qualquer $n \ge 2$!).`,
+                    r`<strong>Melhoria assintótica</strong>: usar $\psi = \ln(\sigma^2)$ (verossimilhança muito mais simétrica) ou TRV com correção de Bartlett.`
+                  ],
+                  pitfalls: r`Fixar $\mu = 0$ quando $\mu$ é desconhecido contamina $S^2$ com $(\bar{Y}-0)^2$, destruindo o controle do Erro Tipo I!`
+                }
+              }
+            ]
+          },
+          {
+            id: 'i7_cx2',
+            title: 'IC via Deviance e Modelos Assimétricos',
+            represents: 'Arquétipo: IC por Verossimilhança Perfilada/Deviance e Inversa Gaussiana',
+            statement: r`Em modelos assimétricos positivos ($\theta > 0$), o IC de Wald $\hat{\theta} \pm z_{\alpha/2}\text{EP}(\hat{\theta})$ costuma falhar em amostras moderadas. Vamos comparar sua alternativa via Deviance e revisar o EMV da Inversa Gaussiana.`,
+            checkpoints: [
+              {
+                id: 'i7_cx2_s1',
+                title: 'Etapa 1: Definição do IC pela Deviance (Razão de Verossimilhanças)',
+                prompt: r`Como é definido o Intervalo de Confiança $(1-\alpha)$ baseado na função Deviance para um parâmetro escalar $\theta$?`,
+                hints: [
+                  r`Inverta o Teste da Razão de Verossimilhanças: inclua no IC todos os $\theta_0$ que NÃO seriam rejeitados ao nível $\alpha$.`
+                ],
+                options: [
+                  r`$\{\theta : \ell(\theta) \ge \chi^2_{1,\,1-\alpha}\}$`,
+                  r`$\{\theta : |\theta - \hat{\theta}| \le \chi^2_{1,\,1-\alpha}\}$`,
+                  r`$\{\theta : \ell(\hat{\theta}) - \ell(\theta) \le z_{\alpha/2}\}$`,
+                  r`$\{\theta : 2[\ell(\hat{\theta}) - \ell(\theta)] \le \chi^2_{1,\, 1-\alpha}\}$`
+                ],
+                correctIndex: 3,
+                explanation: {
+                  idea: r`Dualidade IC–Teste: o IC $(1-\alpha)$ é o conjunto de valores $\theta$ não rejeitados pelo TRV de nível $\alpha$.`,
+                  steps: [
+                    r`Como $D(\theta) = 2[\ell(\hat{\theta}) - \ell(\theta)] \stackrel{\text{ass}}{\sim} \chi^2_1$ quando $\theta$ é o verdadeiro parâmetro, mantemos todo $\theta$ tal que $D(\theta) \le \chi^2_{1,\, 1-\alpha}$.`,
+                    r`Para $95\%$ de confiança, o corte na log-verossimilhança relativa $r(\theta) = \ell(\theta) - \ell(\hat{\theta})$ é $r(\theta) \ge -3{,}841/2 \approx -1{,}92$.`
+                  ],
+                  pitfalls: r`Esquecer o fator $2$ na frente de $\ell(\hat{\theta}) - \ell(\theta)$ dobra erroneamente a largura na escala da log-verossimilhança.`
+                }
+              },
+              {
+                id: 'i7_cx2_s2',
+                title: 'Etapa 2: Vantagem estrutural do IC da Deviance',
+                prompt: r`Por que o IC da Deviance em modelos como Exponencial($\lambda$) ou Poisson($\lambda$) nunca produz limite inferior negativo ($\lambda \le 0$)?`,
+                hints: [
+                  r`O que acontece com $\ell(\lambda)$ quando $\lambda \to 0^+$ (se há pelo menos uma observação positiva)?`
+                ],
+                options: [
+                  r`Porque a curva $\ell(\lambda)$ só é definida para $\lambda > 0$ e tende a $-\infty$ na fronteira $\lambda \to 0^+$, logo a região $2[\ell(\hat{\lambda})-\ell(\lambda)] \le c$ fica estritamente contida em $(0, \infty)$.`,
+                  r`Porque truncamos manualmente qualquer limite negativo para zero no final.`,
+                  r`Porque a Deviance é sempre um intervalo simétrico em torno de $\hat{\lambda}$.`,
+                  r`Porque o IC da Deviance coincide exatamente com o IC de Wald.`
+                ],
+                correctIndex: 0,
+                explanation: {
+                  idea: r`A verossimilhança carrega automaticamente as fronteiras e a assimetria do espaço paramétrico.`,
+                  steps: [
+                    r`Na Exponencial, $\ell(\lambda) = n\ln\lambda - \lambda\sum y_i \to -\infty$ quando $\lambda \to 0^+$ ou $\lambda \to +\infty$.`,
+                    r`Logo os cortes horizontais de $2[\ell(\hat{\lambda})-\ell(\lambda)] = \chi^2_{1,\,1-\alpha}$ são necessariamente positivos e assimétricos.`
+                  ],
+                  pitfalls: r`Achar que o IC da Deviance é simétrico — justamente sua força é respeitar a assimetria da verossimilhança!`
+                }
+              },
+              {
+                id: 'i7_cx2_s3',
+                title: 'Etapa 3: EMV na Inversa Gaussiana(μ, σ²)',
+                prompt: r`Na distribuição Inversa Gaussiana com $f(y;\mu,\sigma^2) = \left(\frac{1}{2\pi\sigma^2 y^3}\right)^{1/2} \exp\left\{-\frac{(y-\mu)^2}{2\mu^2\sigma^2 y}\right\}$ ($y > 0$), quais são os EMVs de $\mu$ e $\sigma^2$?`,
+                hints: [
+                  r`Escreva $\ell(\mu,\sigma^2)$, derive em $\mu$ (notando $\frac{(y_i-\mu)^2}{\mu^2 y_i} = \frac{y_i}{\mu^2} - \frac{2}{\mu} + \frac{1}{y_i}$) e depois em $\sigma^2$.`
+                ],
+                options: [
+                  r`$\hat{\mu} = \left(\frac{1}{n}\sum \frac{1}{Y_i}\right)^{-1}$ e $\hat{\sigma}^2 = \frac{1}{n}\sum (Y_i - \bar{Y})^2$`,
+                  r`$\hat{\mu} = \bar{Y}$ e $\hat{\sigma}^2 = \frac{1}{n}\sum_{i=1}^n \left(\frac{1}{Y_i} - \frac{1}{\bar{Y}}\right)$`,
+                  r`Não existe forma fechada para $\hat{\mu}$ nem para $\hat{\sigma}^2$`,
+                  r`$\hat{\mu} = \overline{\ln Y}$ e $\hat{\sigma}^2 = \bar{Y}^2$`
+                ],
+                correctIndex: 1,
+                explanation: {
+                  idea: r`Expandindo $(y_i-\mu)^2/(\mu^2 y_i)$, a derivada em $\mu$ isola $\bar{Y}$, e o EMV de $\sigma^2$ mede a discrepância harmônica média.`,
+                  steps: [
+                    r`$\frac{\partial \ell}{\partial \mu} = -\frac{1}{2\sigma^2}\sum\left(-\frac{2y_i}{\mu^3} + \frac{2}{\mu^2}\right) = 0 \implies \hat{\mu} = \bar{Y}$.`,
+                    r`$\frac{\partial \ell}{\partial (\sigma^2)} = -\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum \frac{(y_i-\hat{\mu})^2}{\hat{\mu}^2 y_i} = 0$.`,
+                    r`Como $\sum \frac{(y_i-\bar{Y})^2}{\bar{Y}^2 y_i} = \sum\left(\frac{y_i}{\bar{Y}^2} - \frac{2}{\bar{Y}} + \frac{1}{y_i}\right) = \frac{n}{\bar{Y}} - \frac{2n}{\bar{Y}} + \sum\frac{1}{y_i}$, obtemos $\hat{\sigma}^2 = \frac{1}{n}\sum \left(\frac{1}{Y_i} - \frac{1}{\bar{Y}}\right)$.`
+                  ],
+                  pitfalls: r`Usar a variância amostral comum $\frac{1}{n}\sum(Y_i-\bar{Y})^2$ como se fosse Normal; na Inversa Gaussiana o termo de dispersão é a diferença dos recíprocos.`
+                }
+              }
+            ]
+          }
+        ]
       }
     ],
 
@@ -2091,6 +2483,27 @@
           meaning: r`$I(\theta) = -E[\ell_1''(\theta)]$ mede a <strong>curvatura esperada</strong> da log-verossimilhança. Quanto mais fechada/curva a verossimilhança em torno do pico, maior $I(\theta)$ e menor a variância assintótica $1/(n I(\theta))$ do EMV.`,
           goodModel: r`"Quando $n$ cresce, a log-verossimilhança torna-se mais concentrada (maior $I_n(\theta)$), fazendo com que a variância assintótica do EMV atinja o Limite Inferior de Cramér-Rao $\frac{1}{n I(\theta)}$."`,
           badTrap: r`Em modelos não-regulares onde o suporte depende de $\theta$ (como $U(0,\theta)$ ou $U(-\theta,\theta)$), as condições de regularidade do LICR e da normalidade assintótica padrão do EMV NÃO valem!`
+        },
+        {
+          title: '9. p-valor e Decisão em Testes de Hipóteses',
+          topic: 'Testes de Hipóteses',
+          meaning: r`O <strong>p-valor</strong> é a probabilidade, supondo $H_0$ verdadeira, de obter uma estatística de teste tão ou mais extrema que a observada na amostra.`,
+          goodModel: r`"Com $p\text{-valor} = 0{,}018 < \alpha = 0{,}05$, rejeitamos $H_0$: se $H_0$ fosse verdadeira, observar um desvio dessa magnitude ocorreria em apenas $1{,}8\%$ das amostras."`,
+          badTrap: r`NUNCA escreva: "O p-valor é a probabilidade de $H_0$ ser verdadeira" nem "não rejeitar $H_0$ prova que $H_0$ é verdadeira".`
+        },
+        {
+          title: '10. Poder do Teste (1 - β) e Erro Tipo II',
+          topic: 'Poder e Amostra',
+          meaning: r`O <strong>Erro Tipo II ($\beta$)</strong> é não rejeitar $H_0$ quando $\theta = \theta_1$ é falso para $H_0$. O <strong>Poder</strong> $\pi(\theta_1) = 1 - \beta$ é a chance de detectar esse efeito real.`,
+          goodModel: r`"Com $n=25$ e $\alpha=5\%$, se a verdadeira proporção for $p = 0{,}8$, o teste tem poder de $90{,}3\%$ para rejeitar $H_0: p = 0{,}5$ (usando $EP_0$ para a região crítica e $EP_1$ para o poder)."`,
+          badTrap: r`Não confunda Poder ($1-\beta$, calculado sob $H_1$) com Confiança ($1-\alpha$) e não use $p_0$ para calcular a variância na etapa do poder sob $p_1$!`
+        },
+        {
+          title: '11. Wald vs. TRV (Deviance) vs. Escore',
+          topic: 'Testes via EMV',
+          meaning: r`Os três convergem para $\chi^2_d$ sob $H_0$, mas medem aspectos diferentes: <strong>Wald</strong> usa a distância $(\hat{\theta}-\theta_0)^2 I_n(\hat{\theta})$, <strong>TRV</strong> usa a queda vertical $2[\ell(\hat{\theta})-\ell(\theta_0)]$, e <strong>Escore</strong> usa a inclinação em $\theta_0$ sem precisar de $\hat{\theta}$.`,
+          goodModel: r`"Optamos pelo TRV por ser invariante a reparametrizações e gerar ICs pela Deviance que respeitam a assimetria e as fronteiras do parâmetro; já o teste Escore evita otimizar o EMV sob a alternativa."`,
+          badTrap: r`Não espere que Wald, TRV e Escore deem exatamente o mesmo valor em amostras finitas — e lembre que o teste de Wald muda se você reparametrizar $\theta$ para $g(\theta)$!`
         }
       ],
       quiz: [
@@ -2311,6 +2724,69 @@
             ],
             pitfalls: r`$I(\theta)$ é propriedade do modelo para 1 observação (não muda com $n$); quem dobra é a informação total $I_n(\theta) = n I(\theta)$.`
           }
+        },
+        {
+          id: 'interp_q11',
+          level: 1,
+          source: 'Conceito · p-valor',
+          prompt: r`Em um teste para $H_0: \lambda = 2$, obtivemos $p\text{-valor} = 0{,}012$. Qual é a interpretação correta?`,
+          hints: [r`O p-valor sempre condiciona na veracidade de $H_0$.`],
+          options: [
+            r`A probabilidade de $H_0$ ser verdadeira é $1{,}2\%$.`,
+            r`A probabilidade de $H_1$ ser falsa é $98{,}8\%$.`,
+            r`Supondo $\lambda = 2$ verdadeiro, a chance de observar uma estatística tão ou mais extrema que a da amostra é $1{,}2\%$; logo rejeitamos $H_0$ a $\alpha = 5\%$.`,
+            r`O Erro Tipo II vale $1{,}2\%$.`
+          ],
+          correctIndex: 2,
+          explanation: {
+            idea: r`O p-valor mede a compatibilidade dos dados com $H_0$, nunca a probabilidade da hipótese em si.`,
+            steps: [
+              r`Como $p\text{-valor} = 0{,}012 < \alpha = 0{,}05$, há evidência estatística contra $\lambda = 2$.`
+            ],
+            pitfalls: r`Confundir $P(\text{dado extremo} \mid H_0)$ com $P(H_0 \mid \text{dados})$.`
+          }
+        },
+        {
+          id: 'interp_q12',
+          level: 2,
+          source: 'Conceito · IC da Deviance vs Wald',
+          prompt: r`Para um parâmetro estritamente positivo ($\lambda > 0$) em amostra moderada, qual é a vantagem do IC via Deviance sobre o IC de Wald?`,
+          hints: [r`O IC de Wald é sempre simétrico em torno de $\hat{\lambda}$; e o da Deviance?`],
+          options: [
+            r`O IC via Deviance respeita a assimetria da log-verossimilhança, é invariante a reparametrizações e nunca gera limites negativos fora do espaço paramétrico.`,
+            r`O IC via Deviance é sempre mais estreito e simétrico.`,
+            r`O IC de Wald funciona mesmo quando o EMV não existe.`,
+            r`Não há diferença prática entre eles para $n = 5$.`
+          ],
+          correctIndex: 0,
+          explanation: {
+            idea: r`A Deviance usa a forma real da curva $\ell(\lambda)$ em vez de uma aproximação quadrática simétrica.`,
+            steps: [
+              r`Como $\ell(\lambda) \to -\infty$ quando $\lambda \to 0^+$, o corte $2[\ell(\hat{\lambda})-\ell(\lambda)] \le \chi^2_{1,1-\alpha}$ permanece estritamente em $(0,\infty)$.`
+            ],
+            pitfalls: r`Achar que o IC de Wald é invariante a reparametrizações (apenas o da Deviance/TRV é!).`
+          }
+        },
+        {
+          id: 'interp_q13',
+          level: 2,
+          source: 'Conceito · Poder do Teste',
+          prompt: r`Um pesquisador afirma: "Como não rejeitei $H_0$ com $\alpha = 5\%$, provei que $H_0$ é verdadeira." Qual crítica conceitual está correta?`,
+          hints: [r`Quando $n$ é pequeno, um efeito real pode passar despercebido? Qual erro mede isso?`],
+          options: [
+            r`A afirmação está correta sempre que $p\text{-valor} > 0{,}05$.`,
+            r`A afirmação está errada: não rejeitar $H_0$ significa apenas falta de evidência contra $H_0$; o estudo pode ter tido baixo poder ($1-\beta$) para detectar diferenças reais.`,
+            r`O erro é que ele deveria ter usado $\alpha = 0{,}001$ para provar $H_0$.`,
+            r`Se não rejeitou $H_0$, então $\beta = 0$.`
+          ],
+          correctIndex: 1,
+          explanation: {
+            idea: r`"Ausência de evidência não é evidência de ausência": em amostras pequenas, o Erro Tipo II ($\beta$) pode ser muito alto.`,
+            steps: [
+              r`Sem controlar o poder $1-\beta$ para uma alternativa relevante $\theta_1$, não rejeitar $H_0$ não confirma que $\theta = \theta_0$.`
+            ],
+            pitfalls: r`Tratar "não rejeitar $H_0$" como sinônimo de "provar $H_0$".`
+          }
         }
       ]
     },
@@ -2321,7 +2797,9 @@
         { question: 'Qual pivotal usar para média μ de população Normal?', answer: r`$\sigma$ conhecido $\to Z \sim N(0,1)$. $\sigma$ desconhecido $\to T \sim t_{n-1}$. ($n$ grande sem Normalidade $\to$ assintoticamente $N(0,1)$ via Slutsky).` },
         { question: 'Qual pivotal para variância ou razão de variâncias?', answer: r`1 amostra: $\frac{(n-1)S^2}{\sigma^2} \sim \chi^2_{n-1}$. 2 amostras indep.: $\frac{S_A^2/\sigma_A^2}{S_B^2/\sigma_B^2} \sim F_{(n_A-1, n_B-1)}$.` },
         { question: 'Como comparar dois estimadores?', answer: r`Calcule Viés $= E[\hat{\theta}]-\theta$, $\text{Var}(\hat{\theta})$ e $\text{EQM} = \text{Var} + \text{Viés}^2$. Consistência MQ: $\text{EQM} \to 0$.` },
-        { question: 'Como achar EMV e sua distribuição assintótica?', answer: r`Caso regular: $\ell'(\theta)=0$ (cheque suporte!). Para $\hat{\theta}$: $N(\theta, \frac{1}{n I(\theta)})$. Para $g(\hat{\theta})$: Método Delta $N(g(\theta), \frac{[g'(\theta)]^2}{n I(\theta)})$.` }
+        { question: 'Como achar EMV e sua distribuição assintótica?', answer: r`Caso regular: $\ell'(\theta)=0$ (cheque suporte!). Para $\hat{\theta}$: $N(\theta, \frac{1}{n I(\theta)})$. Para $g(\hat{\theta})$: Método Delta $N(g(\theta), \frac{[g'(\theta)]^2}{n I(\theta)})$.` },
+        { question: 'Qual estratégia de IC via EMV escolher?', answer: r`Existe pivotal exato (Exp, Rayleigh, Normal, Log-Normal): use-o! Caso contrário, compare <strong>Wald</strong> ($\hat{\theta} \pm z/\sqrt{I_n(\hat{\theta})}$), <strong>Transformação/Delta</strong> ($\ln\theta$, $\text{logit}$) ou <strong>Deviance</strong> ($2[\ell(\hat{\theta})-\ell(\theta)]\le\chi^2_{1,1-\alpha}$).` },
+        { question: 'Qual teste assintótico via EMV usar (Wald, TRV, Escore)?', answer: r`Não quer otimizar $\hat{\theta}$: <strong>Escore</strong>. Quer invariância a reparametrização e melhor ajuste em assimetria: <strong>TRV (Deviance)</strong>. Já tem $\hat{\theta}$ e $I_n(\hat{\theta})$: <strong>Wald</strong>.` }
       ],
       icTable: [
         { target: r`Média $\mu$ ($\sigma$ conhecido)`, pivotal: r`$\frac{\bar{Y}-\mu}{\sigma/\sqrt{n}} \sim N(0,1)$`, formula: r`$\bar{Y} \pm z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$` },
@@ -2334,9 +2812,23 @@
         { dist: r`$\text{Poisson}(\lambda)$`, emv: r`$\hat{\lambda} = \bar{Y}$`, fisher: r`$I(\lambda) = 1/\lambda$`, asymp: r`$N(\lambda,\; \lambda/n)$` },
         { dist: r`$\text{Ber}(p)$`, emv: r`$\hat{p} = \bar{Y}$`, fisher: r`$I(p) = \frac{1}{p(1-p)}$`, asymp: r`$N\left(p,\; \frac{p(1-p)}{n}\right)$` },
         { dist: r`$\text{Exp}(\lambda)$`, emv: r`$\hat{\lambda} = 1/\bar{Y}$`, fisher: r`$I(\lambda) = 1/\lambda^2$`, asymp: r`$N(\lambda,\; \lambda^2/n)$` },
+        { dist: r`$\text{Rayleigh}(\sigma)$`, emv: r`$\hat{\sigma} = \sqrt{\frac{1}{2n}\sum Y_i^2}$`, fisher: r`$I(\sigma) = 4/\sigma^2$`, asymp: r`$N(\sigma,\; \sigma^2/(4n))$` },
+        { dist: r`$\text{Log-Normal}(\mu,\sigma^2)$`, emv: r`$\hat{\mu} = \overline{\ln Y},\; \hat{\sigma}^2 = \frac{1}{n}\sum(\ln Y_i-\hat{\mu})^2$`, fisher: r`$I(\mu)=1/\sigma^2,\; I(\sigma^2)=\frac{1}{2\sigma^4}$`, asymp: r`Normal nos dados $\ln Y_i$` },
+        { dist: r`$\text{Inv. Gaussiana}(\mu,\sigma^2)$`, emv: r`$\hat{\mu} = \bar{Y},\; \hat{\sigma}^2 = \frac{1}{n}\sum\left(\frac{1}{Y_i}-\frac{1}{\bar{Y}}\right)$`, fisher: r`$I(\mu) = \frac{1}{\mu^3 \sigma^2}$`, asymp: r`$N\left(\mu,\; \frac{\mu^3 \sigma^2}{n}\right)$` },
         { dist: r`$\text{Geo}(p)$ em $\{1,2,\dots\}$`, emv: r`$\hat{p} = 1/\bar{Y}$`, fisher: r`$I(p) = \frac{1}{p^2(1-p)}$`, asymp: r`$N\left(p,\; \frac{p^2(1-p)}{n}\right)$` },
         { dist: r`$N(\mu, \sigma^2)$`, emv: r`$\hat{\mu}=\bar{Y},\; \hat{\sigma}^2=\frac{1}{n}\sum(Y_i-\bar{Y})^2$`, fisher: r`$I(\mu)=1/\sigma^2,\; I(\sigma^2)=\frac{1}{2\sigma^4}$`, asymp: r`$\hat{\mu}\sim N(\mu,\frac{\sigma^2}{n}),\; \hat{\sigma}^2\sim N(\sigma^2,\frac{2\sigma^4}{n})$` },
         { dist: r`$\text{Cauchy}(\theta, 1)$`, emv: r`Numérico (sem forma fechada)`, fisher: r`$I(\theta) = 1/2$`, asymp: r`$N(\theta,\; 2/n)$` }
+      ],
+      customTables: [
+        {
+          title: 'Tríade de Testes Assintóticos via EMV (H₀: θ = θ₀)',
+          headers: ['Teste', 'Estatística (sob H₀ ~ χ²₁)', 'Exige EMV θ̂?', 'Invariante a g(θ)?'],
+          rows: [
+            ['Wald', r`$W = (\hat{\theta} - \theta_0)^2 I_n(\hat{\theta})$`, 'Sim', 'Não (muda em amostras finitas)'],
+            ['Razão de Verossimilhanças (TRV / Deviance)', r`$D = 2[\ell(\hat{\theta}) - \ell(\theta_0)]$`, 'Sim', 'Sim (invariante!)'],
+            ['Escore (Rao)', r`$S = \frac{[U(\theta_0)]^2}{I_n(\theta_0)}$`, 'Não (usa só θ₀)', 'Sim (para Escore escalar)']
+          ]
+        }
       ]
     }
   };

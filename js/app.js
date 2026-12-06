@@ -38,14 +38,16 @@
           '<button class="brand-btn" data-action="go-home">' +
             '<span class="brand-badge">Σ</span>' +
             '<div>' +
-              '<div class="brand-title">Hub de Estudo Estatístico</div>' +
-              '<div class="brand-sub">UFPR · CE308 Probabilidade 2 & CE309 Inferência</div>' +
+              '<div class="brand-title">Hub de Estudo Estatístico & Matemático</div>' +
+              '<div class="brand-sub">UFPR · Probabilidade 1 & 2 · Inferência · Análise na Reta</div>' +
             '</div>' +
           '</button>' +
           '<div class="topbar-actions">' +
             '<div class="disc-switcher">' +
-              '<button class="disc-pill ' + (st.discipline === 'prob' ? 'active' : '') + '" data-disc="prob">Probabilidade 2</button>' +
+              '<button class="disc-pill ' + (st.discipline === 'prob1' ? 'active' : '') + '" data-disc="prob1">Prob 1</button>' +
+              '<button class="disc-pill ' + (st.discipline === 'prob' ? 'active' : '') + '" data-disc="prob">Prob 2</button>' +
               '<button class="disc-pill ' + (st.discipline === 'inf' ? 'active' : '') + '" data-disc="inf">Inferência</button>' +
+              '<button class="disc-pill ' + (st.discipline === 'analise' ? 'active' : '') + '" data-disc="analise">Análise na Reta</button>' +
             '</div>' +
             (st.discipline
               ? '<button class="btn ' + (st.reviewMode ? 'btn-danger-soft' : '') + '" data-action="toggle-review">' +
@@ -62,10 +64,34 @@
   }
 
   function renderHome(st) {
-    var probProg = window.StatStudy.getDisciplineProgress('prob');
-    var infProg = window.StatStudy.getDisciplineProgress('inf');
-    var probData = window.STAT_DATA.prob;
-    var infData = window.STAT_DATA.inf;
+    var configs = [
+      { key: 'prob1', cardClass: 'prob1-card', accentVar: 'var(--prob1-accent)', softVar: 'var(--prob1-soft)', cta: 'Estudar Probabilidade 1 →' },
+      { key: 'prob', cardClass: 'prob-card', accentVar: 'var(--prob-accent)', softVar: 'var(--prob-soft)', cta: 'Estudar Probabilidade 2 →' },
+      { key: 'inf', cardClass: 'inf-card', accentVar: 'var(--inf-accent)', softVar: 'var(--inf-soft)', cta: 'Estudar Inferência →' },
+      { key: 'analise', cardClass: 'analise-card', accentVar: 'var(--analise-accent)', softVar: 'var(--analise-soft)', cta: 'Estudar Análise na Reta →' }
+    ];
+
+    var cardsHtml = configs.map(function (cfg) {
+      var data = window.STAT_DATA && window.STAT_DATA[cfg.key];
+      if (!data) return '';
+      var prog = window.StatStudy.getDisciplineProgress(cfg.key);
+      return (
+        '<section class="disc-card ' + cfg.cardClass + '">' +
+          '<div class="disc-meta">' +
+            '<span class="badge" style="color:' + cfg.accentVar + '; background:' + cfg.softVar + '">' + data.code + '</span>' +
+            '<span class="badge">' + data.modules.length + ' Módulos</span>' +
+            '<span class="badge">+ Conceitos & Interpretações</span>' +
+          '</div>' +
+          '<h2>' + data.title + '</h2>' +
+          '<p>' + data.subtitle + '</p>' +
+          '<div class="progress-wrap">' +
+            '<div class="progress-label"><span>Progresso</span><span>' + prog.correct + '/' + prog.total + ' (' + prog.percent + '%)</span></div>' +
+            '<div class="progress-bar"><div class="progress-fill" style="width:' + prog.percent + '%; background:' + cfg.accentVar + '"></div></div>' +
+          '</div>' +
+          '<button class="btn btn-primary" style="background:' + cfg.accentVar + '" data-choose-disc="' + cfg.key + '">' + cfg.cta + '</button>' +
+        '</section>'
+      );
+    }).join('');
 
     return (
       '<main class="home-container">' +
@@ -75,34 +101,7 @@
           '<p>Cada módulo avança em degraus progressivos: micro-conceito com exemplo guiado, aquecimento mecânico, aplicação e, por fim, desafios complexos passo a passo.</p>' +
         '</div>' +
         '<div class="home-grid">' +
-          '<section class="disc-card prob-card">' +
-            '<div class="disc-meta">' +
-              '<span class="badge badge-accent">' + probData.code + '</span>' +
-              '<span class="badge">' + probData.modules.length + ' Módulos</span>' +
-              '<span class="badge">+ Conceitos & Interpretações</span>' +
-            '</div>' +
-            '<h2>' + probData.title + '</h2>' +
-            '<p>' + probData.subtitle + '</p>' +
-            '<div class="progress-wrap">' +
-              '<div class="progress-label"><span>Progresso</span><span>' + probProg.correct + '/' + probProg.total + ' (' + probProg.percent + '%)</span></div>' +
-              '<div class="progress-bar"><div class="progress-fill" style="width:' + probProg.percent + '%; background: var(--prob-accent)"></div></div>' +
-            '</div>' +
-            '<button class="btn btn-primary" style="background: var(--prob-accent)" data-choose-disc="prob">Estudar Probabilidade 2 →</button>' +
-          '</section>' +
-          '<section class="disc-card inf-card">' +
-            '<div class="disc-meta">' +
-              '<span class="badge" style="color: var(--inf-accent); background: var(--inf-soft)">' + infData.code + '</span>' +
-              '<span class="badge">' + infData.modules.length + ' Módulos</span>' +
-              '<span class="badge">+ Conceitos & Interpretações</span>' +
-            '</div>' +
-            '<h2>' + infData.title + '</h2>' +
-            '<p>' + infData.subtitle + '</p>' +
-            '<div class="progress-wrap">' +
-              '<div class="progress-label"><span>Progresso</span><span>' + infProg.correct + '/' + infProg.total + ' (' + infProg.percent + '%)</span></div>' +
-              '<div class="progress-bar"><div class="progress-fill" style="width:' + infProg.percent + '%; background: var(--inf-accent)"></div></div>' +
-            '</div>' +
-            '<button class="btn btn-primary" style="background: var(--inf-accent)" data-choose-disc="inf">Estudar Inferência →</button>' +
-          '</section>' +
+          cardsHtml +
         '</div>' +
       '</main>'
     );
@@ -483,7 +482,7 @@
       var emvRows = sum.emvTable.map(function (r) {
         return '<tr><td>' + r.dist + '</td><td>' + r.emv + '</td><td>' + r.fisher + '</td><td>' + r.asymp + '</td></tr>';
       }).join('');
-      extraTables =
+      extraTables +=
         '<div class="phase-divider"><span>Tabela de Pivotais & Intervalos de Confiança</span></div>' +
         '<div class="summary-table-wrap"><table class="summary-table">' +
           '<thead><tr><th>Parâmetro</th><th>Quantidade Pivotal</th><th>Fórmula do IC / n</th></tr></thead>' +
@@ -496,6 +495,26 @@
         '</table></div>';
     }
 
+    if (sum.customTables && sum.customTables.length) {
+      sum.customTables.forEach(function (tbl) {
+        var headersHtml = (tbl.headers || []).map(function (h) { return '<th>' + h + '</th>'; }).join('');
+        var filteredRows = (tbl.rows || []).filter(function (row) {
+          return !q || row.some(function (cell) { return String(cell).toLowerCase().includes(q); });
+        });
+        var rowsHtml = filteredRows.length
+          ? filteredRows.map(function (row) {
+              return '<tr>' + row.map(function (cell) { return '<td>' + cell + '</td>'; }).join('') + '</tr>';
+            }).join('')
+          : '<tr><td colspan="' + (tbl.headers ? tbl.headers.length : 1) + '">Nenhum item encontrado para esse filtro.</td></tr>';
+        extraTables +=
+          '<div class="phase-divider"><span>' + tbl.title + '</span></div>' +
+          '<div class="summary-table-wrap"><table class="summary-table">' +
+            '<thead><tr>' + headersHtml + '</tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table></div>';
+      });
+    }
+
     return (
       '<div style="display:flex; flex-direction:column; gap:1.3rem;">' +
         '<section class="module-header">' +
@@ -504,7 +523,7 @@
           '<p>Árvore de decisão "qual ferramenta usar", fórmulas-chave e tabelas mestras para revisão pré-prova.</p>' +
         '</section>' +
         '<div class="search-row">' +
-          '<input id="summary-search" class="search-input" type="text" placeholder="Filtrar resumos por palavra-chave (ex: Slutsky, Jacobiano, Poisson, Fisher...)" value="' + escapeHtml(summarySearchQuery) + '" />' +
+          '<input id="summary-search" class="search-input" type="text" placeholder="Filtrar resumos (ex: Bayes, Slutsky, Wald, Taylor, Riemann...)" value="' + escapeHtml(summarySearchQuery) + '" />' +
         '</div>' +
         '<div class="phase-divider"><span>Árvore de Decisão Rápida</span></div>' +
         '<div class="summary-table-wrap"><table class="summary-table">' +

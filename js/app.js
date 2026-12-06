@@ -112,15 +112,25 @@
     var heading = '';
     var body = str;
 
-    var passoMatch = str.match(/^(?:<strong>\s*)?Passo\s+\d+\s*(?:\(([^)]+)\))?\s*:?\s*(?:<\/strong>)?\s*:?\s*/i);
-    if (passoMatch) {
-      if (passoMatch[1]) heading = passoMatch[1].trim();
-      body = str.slice(passoMatch[0].length).trim();
+    var strongLead = str.match(/^<strong>\s*([\s\S]*?)<\/strong>(\s*:)?\s*/i);
+    if (strongLead) {
+      var rawInner = strongLead[1].trim();
+      var hasColon = /:\s*$/.test(rawInner) || Boolean(strongLead[2]);
+      var cleanInner = rawInner.replace(/:\s*$/, '').trim();
+      if (/^Passo\s+\d+\b/i.test(cleanInner)) {
+        var rest = cleanInner.replace(/^Passo\s+\d+\s*/i, '').trim();
+        heading = (rest.charAt(0) === '(' && rest.charAt(rest.length - 1) === ')')
+          ? rest.slice(1, -1).trim()
+          : rest;
+        body = str.slice(strongLead[0].length).trim();
+      } else if (hasColon && cleanInner.length >= 2 && cleanInner.length <= 100) {
+        heading = cleanInner;
+        body = str.slice(strongLead[0].length).trim();
+      }
     } else {
-      var strongMatch = str.match(/^<strong>([^<]{2,65}?):<\/strong>\s*/i);
-      if (strongMatch) {
-        heading = strongMatch[1].trim();
-        body = str.slice(strongMatch[0].length).trim();
+      var plainPasso = str.match(/^Passo\s+\d+\s*:\s*/i);
+      if (plainPasso) {
+        body = str.slice(plainPasso[0].length).trim();
       }
     }
 
@@ -138,13 +148,17 @@
   function formatWorkedExample(html) {
     if (!html) return '';
     return String(html).replace(
-      /<p>\s*<strong>\s*Passo\s+(\d+)\s*(?:\(([^)]+)\))?\s*:?\s*<\/strong>\s*:?\s*([\s\S]*?)<\/p>/gi,
-      function (_, num, title, body) {
+      /<p>\s*<strong>\s*Passo\s+(\d+)([\s\S]*?)<\/strong>\s*:?\s*([\s\S]*?)<\/p>/gi,
+      function (_, num, restStrong, body) {
+        var rawTitle = String(restStrong || '').trim().replace(/:\s*$/, '').trim();
+        var title = (rawTitle.charAt(0) === '(' && rawTitle.charAt(rawTitle.length - 1) === ')')
+          ? rawTitle.slice(1, -1).trim()
+          : rawTitle;
         return (
           '<div class="worked-step">' +
             '<span class="worked-step-badge">' + num + '</span>' +
             '<div class="worked-step-body">' +
-              (title ? '<div class="worked-step-title">' + title.trim() + '</div>' : '') +
+              (title ? '<div class="worked-step-title">' + title + '</div>' : '') +
               '<div class="worked-step-text">' + body.trim() + '</div>' +
             '</div>' +
           '</div>'

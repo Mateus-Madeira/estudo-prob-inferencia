@@ -848,12 +848,12 @@
                 explanation: {
                   idea: r`Quando dois pontos distintos do domínio levam ao mesmo ponto imagem, a densidade resultante é a soma das contribuições de cada ramo.`,
                   steps: [
-                    r`<strong>Passo 1 (Calcular $\det\frac{\partial(u,v)}{\partial(x,y)}$):</strong> Para $U = X + Y$ e $V = X$, a matriz é $\begin{pmatrix}1 & 1 \\ 1 & 0\end{pmatrix}$.`,
-                    r`<strong>Passo 2 (Determinante e módulo):</strong> $\det = 1(0) - 1(1) = -1 \implies |J| = \left|\frac{1}{-1}\right| = 1$.`,
-                    r`<strong>Passo 3 (Suporte):</strong> Como $x = v > 0$ e $y = u - v > 0$, o novo suporte é $0 < v < u$.`
+                    r`<strong>Passo 1 (Identificar os dois ramos):</strong> Como $Z = X^2 + Y^2$ e $W = X/Y$, temos $X = WY$, logo $Z = Y^2(1 + W^2) \implies Y = \pm \sqrt{\frac{Z}{1+W^2}}$. O ramo $y > 0$ dá $x = \frac{w\sqrt{z}}{\sqrt{1+w^2}}, y = \frac{\sqrt{z}}{\sqrt{1+w^2}}$ e o ramo $y < 0$ dá os sinais opostos.`,
+                    r`<strong>Passo 2 (Somar os ramos no Jacobiano):</strong> Cada ramo é bijetor e possui o mesmo módulo $|J| = \frac{1}{2(1+w^2)}$, então a densidade conjunta soma as duas contribuições (fator $2$).`,
+                    r`<strong>Passo 3 (Alternativa via coordenadas polares):</strong> Escrevendo $X = R\cos\Theta$ e $Y = R\sin\Theta$ com $R^2 = Z \sim \text{Exp}(1/2)$ e $\Theta \sim U(-\pi,\pi)$ independentes, temos $W = \cot\Theta$, provando a independência imediatamente.`
                   ],
                   pitfalls: r`Ignorar o ramo $y < 0$ faz perder exatamente metade da probabilidade total ($1/2$ em vez de $1$).`,
-                  shortcut: r`Quando uma das novas variáveis é uma das antigas ($V=X$) e a outra é $U = X + Y$, $|J| = 1$ sempre!`
+                  shortcut: r`Para $X, Y \stackrel{\text{iid}}{\sim} N(0,1)$, pense direto em polares: o raio $R^2$ ($\chi^2_2$) e o ângulo $\Theta$ (Cauchy via $\cot\Theta$) são sempre independentes!`
                 }
               },
               {

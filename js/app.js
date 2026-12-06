@@ -70,9 +70,9 @@
     return (
       '<main class="home-container">' +
         '<div class="home-hero">' +
-          '<span class="badge badge-accent">Trilha Guiada · Múltipla Escolha · Resumos</span>' +
+          '<span class="badge badge-accent">Aprendizado em Degraus · Múltipla Escolha · Resumos</span>' +
           '<h1>Escolha o que você quer estudar agora</h1>' +
-          '<p>Cada módulo apresenta os conceitos essenciais aos poucos com exercícios rápidos de fixação e, depois, desafios complexos guiados passo a passo com escada de dicas.</p>' +
+          '<p>Cada módulo avança em degraus progressivos: micro-conceito com exemplo guiado, aquecimento mecânico, aplicação e, por fim, desafios complexos passo a passo.</p>' +
         '</div>' +
         '<div class="home-grid">' +
           '<section class="disc-card prob-card">' +
@@ -108,17 +108,66 @@
     );
   }
 
+  function renderSolutionHtml(explanation) {
+    if (!explanation) return '';
+    if (typeof explanation === 'string') {
+      return '<div>' + explanation + '</div>';
+    }
+    var stepsHtml = (explanation.steps || []).map(function (s) {
+      return '<li>' + s + '</li>';
+    }).join('');
+    return (
+      '<div class="solution-blocks">' +
+        (explanation.idea
+          ? '<div class="solution-section">' +
+              '<div class="solution-section-title">💡 Ideia-chave</div>' +
+              '<div>' + explanation.idea + '</div>' +
+            '</div>'
+          : '') +
+        (stepsHtml
+          ? '<div class="solution-section">' +
+              '<div class="solution-section-title">📝 Passo a passo</div>' +
+              '<ol class="solution-steps">' + stepsHtml + '</ol>' +
+            '</div>'
+          : '') +
+        (explanation.pitfalls
+          ? '<div class="solution-section">' +
+              '<div class="solution-section-title">⚠️ Atenção às pegadinhas</div>' +
+              '<div>' + explanation.pitfalls + '</div>' +
+            '</div>'
+          : '') +
+      '</div>'
+    );
+  }
+
+  function renderLevelBadge(q, opts) {
+    if (opts && opts.level === 3) {
+      return '<span class="badge badge-level-3">Nível 3 · Desafio</span>';
+    }
+    if (q.level === 1) {
+      return '<span class="badge badge-level-1">Nível 1 · Aquecimento</span>';
+    }
+    if (q.level === 2) {
+      return '<span class="badge badge-level-2">Nível 2 · Aplicação</span>';
+    }
+    return '';
+  }
+
   function renderQuestionCard(q, st, opts) {
     var optionsCfg = opts || {};
     var ans = st.answers[q.id];
     var letters = ['A', 'B', 'C', 'D', 'E'];
+    var order = window.StatStudy.getOptionOrder(q.id, q.options.length);
     var revealedHints = window.StatStudy.getHintsRevealed(q.id);
     var hintsHtml = '';
 
     if (q.hints && q.hints.length > 0) {
+      var isTwoHints = q.hints.length <= 2;
       var hintBtns = q.hints.map(function (_, idx) {
         var lvl = idx + 1;
-        var label = lvl === 1 ? 'Dica 1: Como sair' : (lvl === 2 ? 'Dica 2: Fórmula/Teorema' : 'Dica 3: Passo-chave');
+        var label = isTwoHints
+          ? (lvl === 1 ? 'Dica 1: Como começar' : 'Dica 2: Montagem')
+          : (lvl === 1 ? 'Dica 1: Como sair' : (lvl === 2 ? 'Dica 2: Fórmula/Teorema' : 'Dica 3: Passo-chave'));
         var disabled = revealedHints >= lvl ? 'disabled' : '';
         return '<button class="btn btn-sm" data-hint-q="' + q.id + '" data-hint-lvl="' + lvl + '" ' + disabled + '>' +
           (revealedHints >= lvl ? '✓ ' + label : '💡 ' + label) +
@@ -136,16 +185,17 @@
       hintsHtml = '<div class="hints-bar">' + hintBtns + '</div>' + revealedBoxes;
     }
 
-    var optionsHtml = q.options.map(function (optText, idx) {
+    var optionsHtml = order.map(function (origIdx, displayIdx) {
+      var optText = q.options[origIdx];
       var cls = 'option-btn';
       if (ans) {
-        if (idx === ans.selectedIndex && ans.isCorrect) cls += ' selected-correct';
-        else if (idx === ans.selectedIndex && !ans.isCorrect) cls += ' selected-wrong';
-        else if (idx === q.correctIndex && !ans.isCorrect) cls += ' reveal-correct';
+        if (origIdx === ans.selectedIndex && ans.isCorrect) cls += ' selected-correct';
+        else if (origIdx === ans.selectedIndex && !ans.isCorrect) cls += ' selected-wrong';
+        else if (origIdx === q.correctIndex && !ans.isCorrect) cls += ' reveal-correct';
       }
       return (
-        '<button class="' + cls + '" data-answer-q="' + q.id + '" data-opt-idx="' + idx + '" data-correct-idx="' + q.correctIndex + '">' +
-          '<span class="option-letter">' + letters[idx] + '</span>' +
+        '<button class="' + cls + '" data-answer-q="' + q.id + '" data-opt-orig="' + origIdx + '" data-correct-orig="' + q.correctIndex + '">' +
+          '<span class="option-letter">' + letters[displayIdx] + '</span>' +
           '<span>' + optText + '</span>' +
         '</button>'
       );
@@ -156,14 +206,20 @@
       feedbackHtml =
         '<div class="feedback-box ' + (ans.isCorrect ? 'correct' : 'wrong') + '">' +
           '<div class="feedback-title">' + (ans.isCorrect ? '✓ Resposta correta!' : '✕ Não foi dessa vez — veja a resolução:') + '</div>' +
-          '<div>' + q.explanation + '</div>' +
+          renderSolutionHtml(q.explanation) +
+          '<div class="feedback-actions">' +
+            '<button class="btn btn-sm" data-retry-q="' + q.id + '" data-opt-count="' + q.options.length + '" data-correct-orig="' + q.correctIndex + '">🔄 Refazer / Embaralhar</button>' +
+          '</div>' +
         '</div>';
     }
 
     return (
       '<div class="question-card ' + (optionsCfg.isFixation ? 'is-fixation' : '') + '">' +
         '<div class="question-header">' +
-          '<span class="badge badge-accent">' + (optionsCfg.badge || q.source || 'Exercício') + '</span>' +
+          '<div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">' +
+            renderLevelBadge(q, optionsCfg) +
+            '<span class="badge badge-accent">' + (optionsCfg.badge || q.source || 'Exercício') + '</span>' +
+          '</div>' +
           (ans
             ? (ans.isCorrect
                 ? '<span class="badge badge-success">Concluída</span>'
@@ -181,7 +237,9 @@
   function renderTrailTab(discData, st) {
     var modules = discData.modules;
     var activeId = st.activeModuleByDisc[discData.key] || modules[0].id;
-    var activeMod = modules.find(function (m) { return m.id === activeId; }) || modules[0];
+    var activeModIdx = modules.findIndex(function (m) { return m.id === activeId; });
+    if (activeModIdx < 0) activeModIdx = 0;
+    var activeMod = modules[activeModIdx];
 
     var sidebarItems = modules.map(function (m, idx) {
       var prog = window.StatStudy.getModuleProgress(m);
@@ -197,47 +255,116 @@
       );
     }).join('');
 
-    var conceptsHtml = (activeMod.concepts || []).map(function (c) {
+    var steps = activeMod.steps || [];
+    var totalStepperCount = steps.length + 1; // degraus + Fase 2
+    var activeStepIdx = window.StatStudy.getActiveStep(activeMod.id);
+    if (activeStepIdx < 0 || activeStepIdx >= totalStepperCount) {
+      activeStepIdx = 0;
+    }
+
+    var stepperPillsHtml = steps.map(function (step, idx) {
+      var sProg = window.StatStudy.getStepProgress(step);
+      var isAct = activeStepIdx === idx;
+      var isDone = sProg.total > 0 && sProg.correct === sProg.total;
       return (
-        '<article class="concept-card">' +
-          '<h3>' + c.title + '</h3>' +
-          '<div class="concept-body">' + c.body + '</div>' +
-          (c.intuition ? '<div class="callout callout-info"><strong>Intuição</strong>' + c.intuition + '</div>' : '') +
-          (c.warning ? '<div class="callout callout-warn"><strong>Cuidado de Prova</strong>' + c.warning + '</div>' : '') +
-        '</article>'
+        '<button class="stepper-pill ' + (isAct ? 'active' : '') + ' ' + (isDone ? 'is-complete' : '') + '" data-select-step="' + idx + '">' +
+          '<div class="stepper-pill-title">' +
+            '<span class="stepper-pill-kicker">Degrau ' + (idx + 1) + '</span>' +
+            '<span>' + (step.shortTitle || step.title) + '</span>' +
+          '</div>' +
+          '<span class="badge ' + (isDone ? 'badge-success' : '') + '">' + sProg.correct + '/' + sProg.total + '</span>' +
+        '</button>'
       );
     }).join('');
 
-    var vizSlot = activeMod.visualizer ? '<div id="module-visualizer-slot"></div>' : '';
+    var cxProg = window.StatStudy.getComplexesProgress(activeMod);
+    var cxDone = cxProg.total > 0 && cxProg.correct === cxProg.total;
+    stepperPillsHtml +=
+      '<button class="stepper-pill ' + (activeStepIdx === steps.length ? 'active' : '') + ' ' + (cxDone ? 'is-complete' : '') + '" data-select-step="' + steps.length + '">' +
+        '<div class="stepper-pill-title">' +
+          '<span class="stepper-pill-kicker">Fase 2</span>' +
+          '<span>🔥 Desafios Complexos</span>' +
+        '</div>' +
+        '<span class="badge ' + (cxDone ? 'badge-success' : '') + '">' + cxProg.correct + '/' + cxProg.total + '</span>' +
+      '</button>';
 
-    var fixationsHtml = (activeMod.fixations || []).map(function (fx, idx) {
-      return renderQuestionCard(fx, st, { isFixation: true, badge: 'Fixação ' + (idx + 1) + ' · ' + fx.source });
-    }).join('');
+    var stepContentHtml = '';
+    if (activeStepIdx < steps.length) {
+      var curStep = steps[activeStepIdx];
+      var concept = curStep.concept || {};
+      var conceptHtml =
+        '<article class="concept-card">' +
+          '<h3>' + (curStep.title || ('Degrau ' + (activeStepIdx + 1))) + '</h3>' +
+          '<div class="concept-body">' + (concept.body || '') + '</div>' +
+          (concept.intuition ? '<div class="callout callout-info"><strong>Intuição</strong>' + concept.intuition + '</div>' : '') +
+          (concept.warning ? '<div class="callout callout-warn"><strong>Cuidado de Prova</strong>' + concept.warning + '</div>' : '') +
+        '</article>';
 
-    var complexesHtml = (activeMod.complexes || []).map(function (cx) {
-      var stepsHtml = cx.checkpoints.map(function (cp, idx) {
-        var ans = st.answers[cp.id];
-        var doneCls = ans && ans.isCorrect ? 'is-done' : '';
-        return (
-          '<div class="checkpoint-step ' + doneCls + '">' +
-            '<div class="checkpoint-dot">' + (idx + 1) + '</div>' +
-            '<strong>' + cp.title + '</strong>' +
-            renderQuestionCard(cp, st, { badge: 'Etapa ' + (idx + 1) + ' de ' + cx.checkpoints.length }) +
+      var vizSlot = curStep.visualizer ? '<div id="module-visualizer-slot"></div>' : '';
+
+      var exampleHtml = curStep.example
+        ? '<div class="example-box">' +
+            '<div class="example-box-header">🧭 ' + (curStep.example.title || 'Exemplo Guiado (antes de tentar)') + '</div>' +
+            '<div>' + curStep.example.body + '</div>' +
           '</div>'
+        : '';
+
+      var fixationsHtml = (curStep.fixations || []).map(function (fx, fIdx) {
+        return renderQuestionCard(fx, st, {
+          isFixation: true,
+          badge: (fx.source || ('Fixação ' + (fIdx + 1)))
+        });
+      }).join('');
+
+      stepContentHtml =
+        '<div class="phase-divider"><span>Degrau ' + (activeStepIdx + 1) + ' de ' + steps.length + ' · Conteúdo → Exemplo → Fixação</span></div>' +
+        conceptHtml +
+        vizSlot +
+        exampleHtml +
+        fixationsHtml;
+    } else {
+      var complexesHtml = (activeMod.complexes || []).map(function (cx) {
+        var cpHtml = cx.checkpoints.map(function (cp, idx) {
+          var ans = st.answers[cp.id];
+          var doneCls = ans && ans.isCorrect ? 'is-done' : '';
+          return (
+            '<div class="checkpoint-step ' + doneCls + '">' +
+              '<div class="checkpoint-dot">' + (idx + 1) + '</div>' +
+              '<strong>' + cp.title + '</strong>' +
+              renderQuestionCard(cp, st, { level: 3, badge: 'Etapa ' + (idx + 1) + ' de ' + cx.checkpoints.length }) +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<section class="complex-card">' +
+            '<div class="question-header">' +
+              '<h3 style="margin:0">' + cx.title + '</h3>' +
+              '<span class="badge badge-accent">' + cx.represents + '</span>' +
+            '</div>' +
+            '<div class="complex-statement">' + cx.statement + '</div>' +
+            '<div class="checkpoints-timeline">' + cpHtml + '</div>' +
+          '</section>'
         );
       }).join('');
 
-      return (
-        '<section class="complex-card">' +
-          '<div class="question-header">' +
-            '<h3 style="margin:0">' + cx.title + '</h3>' +
-            '<span class="badge badge-accent">' + cx.represents + '</span>' +
-          '</div>' +
-          '<div class="complex-statement">' + cx.statement + '</div>' +
-          '<div class="checkpoints-timeline">' + stepsHtml + '</div>' +
-        '</section>'
-      );
-    }).join('');
+      stepContentHtml =
+        '<div class="phase-divider"><span>Fase 2 · Exercícios Complexos (Guia Passo a Passo)</span></div>' +
+        complexesHtml;
+    }
+
+    var prevBtn = activeStepIdx > 0
+      ? '<button class="btn" data-select-step="' + (activeStepIdx - 1) + '">← Degrau anterior</button>'
+      : '<span></span>';
+
+    var nextBtn = '';
+    if (activeStepIdx < steps.length - 1) {
+      nextBtn = '<button class="btn btn-primary" data-select-step="' + (activeStepIdx + 1) + '">Próximo degrau →</button>';
+    } else if (activeStepIdx === steps.length - 1) {
+      nextBtn = '<button class="btn btn-primary" data-select-step="' + steps.length + '">Avançar para Fase 2: Desafios →</button>';
+    } else if (activeModIdx < modules.length - 1) {
+      nextBtn = '<button class="btn btn-primary" data-select-mod="' + modules[activeModIdx + 1].id + '">Próximo Módulo →</button>';
+    }
 
     var modProg = window.StatStudy.getModuleProgress(activeMod);
 
@@ -256,13 +383,9 @@
             '<h2>' + activeMod.title + '</h2>' +
             '<p>' + activeMod.description + '</p>' +
           '</section>' +
-          '<div class="phase-divider"><span>Fase 1 · Conceitos Essenciais & Visualização</span></div>' +
-          conceptsHtml +
-          vizSlot +
-          '<div class="phase-divider"><span>Fase 1B · Fixação Rápida</span></div>' +
-          fixationsHtml +
-          '<div class="phase-divider"><span>Fase 2 · Exercícios Complexos (Guia Passo a Passo)</span></div>' +
-          complexesHtml +
+          '<div class="stepper-bar">' + stepperPillsHtml + '</div>' +
+          stepContentHtml +
+          '<div class="stepper-footer">' + prevBtn + nextBtn + '</div>' +
         '</div>' +
       '</div>'
     );
@@ -407,7 +530,7 @@
     } else {
       body = '<div style="display:flex; flex-direction:column; gap:1rem;">' +
         wrong.map(function (q) {
-          var badge = q.moduleTitle + (q.complexTitle ? ' · Etapa ' + q.stepNumber : '');
+          var badge = q.moduleTitle + (q.complexTitle ? ' · Etapa ' + q.stepNumber : (q.stepTitle ? ' · ' + q.stepTitle : ''));
           return renderQuestionCard(q, st, { isFixation: true, badge: badge });
         }).join('') +
       '</div>';
@@ -417,7 +540,7 @@
       '<div class="review-banner">' +
         '<div>' +
           '<strong>Modo Revisão de Erros — ' + discData.title + '</strong>' +
-          '<div style="font-size:0.86rem; color:var(--text-muted)">Ao acertar uma questão aqui, ela sai automaticamente da lista de revisão.</div>' +
+          '<div style="font-size:0.86rem; color:var(--text-muted)">Ao acertar uma questão aqui, ela sai automaticamente da revisão.</div>' +
         '</div>' +
         '<button class="btn" data-action="exit-review">← Voltar à matéria</button>' +
       '</div>' +
@@ -460,14 +583,19 @@
     appEl.innerHTML = html;
     renderMath(appEl);
 
-    // Montar visualizador se existir na tela atual
+    // Montar visualizador do degrau ativo (ou do módulo se houver fallback)
     var vizSlot = document.getElementById('module-visualizer-slot');
     if (vizSlot && st.discipline && st.activeTab === 'trail' && !st.reviewMode) {
       var disc = window.STAT_DATA[st.discipline];
       var modId = st.activeModuleByDisc[disc.key] || disc.modules[0].id;
       var mod = disc.modules.find(function (m) { return m.id === modId; });
-      if (mod && mod.visualizer) {
-        window.StatVisualizers.mount(mod.visualizer.type, vizSlot, mod.visualizer);
+      if (mod) {
+        var stepIdx = window.StatStudy.getActiveStep(mod.id);
+        var activeStep = mod.steps && mod.steps[stepIdx];
+        var vizCfg = (activeStep && activeStep.visualizer) || mod.visualizer;
+        if (vizCfg) {
+          window.StatVisualizers.mount(vizCfg.type, vizSlot, vizCfg);
+        }
       }
     }
 
@@ -534,6 +662,17 @@
       });
     });
 
+    appEl.querySelectorAll('[data-select-step]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var st = window.StatStudy.getState();
+        var disc = window.STAT_DATA[st.discipline];
+        var modId = st.activeModuleByDisc[disc.key] || disc.modules[0].id;
+        window.StatStudy.setActiveStep(modId, Number(el.getAttribute('data-select-step')));
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
     appEl.querySelectorAll('[data-hint-q]').forEach(function (el) {
       el.addEventListener('click', function () {
         var qId = el.getAttribute('data-hint-q');
@@ -546,9 +685,19 @@
     appEl.querySelectorAll('[data-answer-q]').forEach(function (el) {
       el.addEventListener('click', function () {
         var qId = el.getAttribute('data-answer-q');
-        var optIdx = Number(el.getAttribute('data-opt-idx'));
-        var correctIdx = Number(el.getAttribute('data-correct-idx'));
-        window.StatStudy.recordAnswer(qId, optIdx, optIdx === correctIdx);
+        var origIdx = Number(el.getAttribute('data-opt-orig'));
+        var correctOrig = Number(el.getAttribute('data-correct-orig'));
+        window.StatStudy.recordAnswer(qId, origIdx, origIdx === correctOrig);
+        renderApp();
+      });
+    });
+
+    appEl.querySelectorAll('[data-retry-q]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var qId = el.getAttribute('data-retry-q');
+        var count = Number(el.getAttribute('data-opt-count'));
+        var correctOrig = Number(el.getAttribute('data-correct-orig'));
+        window.StatStudy.retryAndShuffleQuestion(qId, count, correctOrig);
         renderApp();
       });
     });

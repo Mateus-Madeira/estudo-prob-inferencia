@@ -2965,7 +2965,7 @@
         {
           title: '2. Escolha do Pivotal em 3 Segundos',
           trigger: r`Montar IC ou testar $\mu$ ou $\sigma^2$ em população Normal (ou $n$ grande)`,
-          trick: r`Média com $\sigma$ conhecido $\to Z$; Média com $\sigma$ desconhecido $\to t_{n-1}$; Variância $\to \chi^2_{n-1}$; Razão de 2 variâncias $\to F_{(n_A-1, n_B-1)}$; $n$ grande sem Normalidade $\to Z$ (TCL + Slutsky).`,
+          trick: r`<ul><li><strong>Média com $\sigma$ conhecido</strong> $\to Z$</li><li><strong>Média com $\sigma$ desconhecido</strong> $\to t_{n-1}$</li><li><strong>Variância $\sigma^2$</strong> $\to \chi^2_{n-1}$</li><li><strong>Razão de 2 variâncias</strong> $\to F_{(n_A-1, n_B-1)}$</li><li><strong>$n$ grande sem Normalidade</strong> $\to Z$ (TCL + Slutsky)</li></ul>`,
           example: r`Nunca use $Z$ para variância nem $t$ quando $\sigma$ é conhecido!`
         },
         {
@@ -2995,13 +2995,13 @@
         {
           title: '7. Poder do Teste: EP₀ para a Cerca, EP₁ para o Poder',
           trigger: r`Calcular o poder $1-\beta$ em uma alternativa específica $\theta_1$`,
-          trick: r`1) Use $\theta_0$ (e $EP_0$) para fixar os cortes da Região Crítica; 2) Troque para $\theta_1$ (e $EP_1$!) para calcular a probabilidade de cair na Região Crítica.`,
+          trick: r`<ol><li>Use $\theta_0$ (e $EP_0$) para fixar os cortes da Região Crítica.</li><li>Troque para $\theta_1$ (e $EP_1$!) para calcular a probabilidade de cair na Região Crítica.</li></ol>`,
           example: r`Binomial $H_0: p=0{,}5$ ($EP_0=0{,}5/\sqrt{n}$) vs $p_1=0{,}8$ ($EP_1=0{,}4/\sqrt{n}$).`
         },
         {
           title: '8. Tríade Wald vs TRV vs Escore',
           trigger: r`Escolher ou identificar o teste assintótico via EMV`,
-          trick: r`<strong>Wald</strong>: $(\hat{\theta}-\theta_0)^2 I_n(\hat{\theta})$ (usa $\hat{\theta}$, não invariante); <strong>TRV</strong>: $2[\ell(\hat{\theta})-\ell(\theta_0)]$ (invariante a reparametrização!); <strong>Escore</strong>: $U(\theta_0)^2 / I_n(\theta_0)$ (não exige calcular $\hat{\theta}$!).`,
+          trick: r`<ul><li><strong>Wald:</strong> $(\hat{\theta}-\theta_0)^2 I_n(\hat{\theta})$ (usa $\hat{\theta}$, não invariante).</li><li><strong>TRV:</strong> $2[\ell(\hat{\theta})-\ell(\theta_0)]$ (invariante a reparametrização!).</li><li><strong>Escore:</strong> $U(\theta_0)^2 / I_n(\theta_0)$ (não exige calcular $\hat{\theta}$!).</li></ul>`,
           example: r`No IC da Deviance ($D \le 3{,}841$), os limites nunca saem do domínio $\theta > 0$.`
         }
       ],

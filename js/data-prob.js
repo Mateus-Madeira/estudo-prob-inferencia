@@ -2717,13 +2717,13 @@
         {
           title: '1. Independência em 3 Segundos',
           trigger: r`Decidir se $X$ e $Y$ são independentes dada $f(x,y)$`,
-          trick: r`1) Cheque o suporte: se NÃO for um retângulo (ex: $0 < x < y < 2$ ou $x+y \le 1$), já são <strong>dependentes</strong>! 2) Se for retângulo, veja se $f(x,y)$ fatora em $g(x)h(y)$.`,
+          trick: r`<ol><li>Cheque o suporte: se NÃO for um retângulo (ex: $0 < x < y < 2$ ou $x+y \le 1$), já são <strong>dependentes</strong>!</li><li>Se for retângulo, veja se $f(x,y)$ fatora em $g(x)h(y)$.</li></ol>`,
           example: r`Em $0 < y < x < 1$, já responde "não são independentes" sem integrar!`
         },
         {
           title: '2. Regra das Fatias para Integrais Duplas',
           trigger: r`Achar marginais $f_X(x)$ e $f_Y(y)$ em regiões triangulares/parabólicas`,
-          trick: r`Para $f_X(x)$ (integra $dy$): trace uma <strong>linha vertical</strong> no $x$ fixo e leia o piso e o teto de $y$. Para $f_Y(y)$ (integra $dx$): trace uma <strong>linha horizontal</strong>!`,
+          trick: r`<ul><li>Para $f_X(x)$ (integra $dy$): trace uma <strong>linha vertical</strong> no $x$ fixo e leia o piso e o teto de $y$.</li><li>Para $f_Y(y)$ (integra $dx$): trace uma <strong>linha horizontal</strong>!</li></ul>`,
           example: r`Em $-x < y < x$ ($0 < x < 1$), a linha horizontal fixa $y$ e mostra que $x$ vai de $|y|$ até $1$!`
         },
         {
@@ -2753,7 +2753,7 @@
         {
           title: '7. Slutsky vs. Mapeamento Contínuo',
           trigger: r`Combinar sequências que convergem em distribuição e em probabilidade`,
-          trick: r`1 sequência com função contínua $g$: <strong>Mapeamento Contínuo</strong>. 2 sequências ($X_n \stackrel{d}{\to} X$ e $Y_n \stackrel{P}{\to} c$ constante): <strong>Slutsky</strong>!`,
+          trick: r`<ul><li><strong>1 sequência</strong> com função contínua $g$: <strong>Mapeamento Contínuo</strong>.</li><li><strong>2 sequências</strong> ($X_n \stackrel{d}{\to} X$ e $Y_n \stackrel{P}{\to} c$ constante): <strong>Slutsky</strong>!</li></ul>`,
           example: r`Em $T_n = Z_n \cdot (\sigma/S_n)$, $Z_n \stackrel{d}{\to} N(0,1)$ e $\sigma/S_n \stackrel{P}{\to} 1 \implies T_n \stackrel{d}{\to} N(0,1)$.`
         },
         {

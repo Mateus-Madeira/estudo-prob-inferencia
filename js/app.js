@@ -107,38 +107,84 @@
     );
   }
 
+  function formatStepItem(rawHtml, index) {
+    var str = String(rawHtml || '').trim();
+    var heading = '';
+    var body = str;
+
+    var passoMatch = str.match(/^(?:<strong>\s*)?Passo\s+\d+\s*(?:\(([^)]+)\))?\s*:?\s*(?:<\/strong>)?\s*:?\s*/i);
+    if (passoMatch) {
+      if (passoMatch[1]) heading = passoMatch[1].trim();
+      body = str.slice(passoMatch[0].length).trim();
+    } else {
+      var strongMatch = str.match(/^<strong>([^<]{2,65}?):<\/strong>\s*/i);
+      if (strongMatch) {
+        heading = strongMatch[1].trim();
+        body = str.slice(strongMatch[0].length).trim();
+      }
+    }
+
+    return (
+      '<li class="step-item">' +
+        '<span class="step-num">' + (index + 1) + '</span>' +
+        '<div class="step-content">' +
+          (heading ? '<div class="step-heading">' + heading + '</div>' : '') +
+          '<div class="step-text">' + body + '</div>' +
+        '</div>' +
+      '</li>'
+    );
+  }
+
+  function formatWorkedExample(html) {
+    if (!html) return '';
+    return String(html).replace(
+      /<p>\s*<strong>\s*Passo\s+(\d+)\s*(?:\(([^)]+)\))?\s*:?\s*<\/strong>\s*:?\s*([\s\S]*?)<\/p>/gi,
+      function (_, num, title, body) {
+        return (
+          '<div class="worked-step">' +
+            '<span class="worked-step-badge">' + num + '</span>' +
+            '<div class="worked-step-body">' +
+              (title ? '<div class="worked-step-title">' + title.trim() + '</div>' : '') +
+              '<div class="worked-step-text">' + body.trim() + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+    );
+  }
+
   function renderSolutionHtml(explanation) {
     if (!explanation) return '';
     if (typeof explanation === 'string') {
       return '<div>' + explanation + '</div>';
     }
-    var stepsHtml = (explanation.steps || []).map(function (s) {
-      return '<li>' + s + '</li>';
+    var stepsHtml = (explanation.steps || []).map(function (s, idx) {
+      return formatStepItem(s, idx);
     }).join('');
     return (
       '<div class="solution-blocks">' +
         (explanation.idea
-          ? '<div class="solution-section">' +
+          ? '<div class="solution-section solution-idea">' +
               '<div class="solution-section-title">💡 Ideia-chave</div>' +
-              '<div>' + explanation.idea + '</div>' +
+              '<div class="solution-section-body">' + explanation.idea + '</div>' +
             '</div>'
           : '') +
         (stepsHtml
-          ? '<div class="solution-section">' +
+          ? '<div class="solution-section solution-steps-card">' +
               '<div class="solution-section-title">📝 Passo a passo</div>' +
               '<ol class="solution-steps">' + stepsHtml + '</ol>' +
             '</div>'
           : '') +
         (explanation.pitfalls
-          ? '<div class="solution-section">' +
+          ? '<div class="solution-section solution-pitfalls">' +
               '<div class="solution-section-title">⚠️ Atenção às pegadinhas</div>' +
-              '<div>' + explanation.pitfalls + '</div>' +
+              '<div class="solution-section-body">' + explanation.pitfalls + '</div>' +
             '</div>'
           : '') +
         (explanation.shortcut
           ? '<div class="solution-section solution-shortcut">' +
               '<div class="solution-section-title">⚡ Atalho de Velocidade</div>' +
-              '<div>' + explanation.shortcut + '</div>' +
+              '<div class="solution-section-body">' + explanation.shortcut + '</div>' +
             '</div>'
           : '') +
       '</div>'
@@ -201,7 +247,7 @@
       return (
         '<button class="' + cls + '" data-answer-q="' + q.id + '" data-opt-orig="' + origIdx + '" data-correct-orig="' + q.correctIndex + '">' +
           '<span class="option-letter">' + letters[displayIdx] + '</span>' +
-          '<span>' + optText + '</span>' +
+          '<span class="option-text">' + optText + '</span>' +
         '</button>'
       );
     }).join('');
@@ -218,8 +264,12 @@
         '</div>';
     }
 
+    var cardClasses = ['question-card'];
+    if (optionsCfg.isFixation) cardClasses.push('is-fixation');
+    if (optionsCfg.isNestedCheckpoint) cardClasses.push('is-nested');
+
     return (
-      '<div class="question-card ' + (optionsCfg.isFixation ? 'is-fixation' : '') + '">' +
+      '<div class="' + cardClasses.join(' ') + '">' +
         '<div class="question-header">' +
           '<div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">' +
             renderLevelBadge(q, optionsCfg) +
@@ -311,7 +361,7 @@
       var exampleHtml = curStep.example
         ? '<div class="example-box">' +
             '<div class="example-box-header">🧭 ' + (curStep.example.title || 'Exemplo Guiado (antes de tentar)') + '</div>' +
-            '<div>' + curStep.example.body + '</div>' +
+            '<div class="example-box-body">' + formatWorkedExample(curStep.example.body) + '</div>' +
           '</div>'
         : '';
 
@@ -337,7 +387,7 @@
             '<div class="checkpoint-step ' + doneCls + '">' +
               '<div class="checkpoint-dot">' + (idx + 1) + '</div>' +
               '<strong>' + cp.title + '</strong>' +
-              renderQuestionCard(cp, st, { level: 3, badge: 'Etapa ' + (idx + 1) + ' de ' + cx.checkpoints.length }) +
+              renderQuestionCard(cp, st, { level: 3, badge: 'Etapa ' + (idx + 1) + ' de ' + cx.checkpoints.length, isNestedCheckpoint: true }) +
             '</div>'
           );
         }).join('');
@@ -348,7 +398,10 @@
               '<h3 style="margin:0">' + cx.title + '</h3>' +
               '<span class="badge badge-accent">' + cx.represents + '</span>' +
             '</div>' +
-            '<div class="complex-statement">' + cx.statement + '</div>' +
+            '<div class="complex-statement">' +
+              '<div class="complex-statement-kicker">📋 Enunciado do Desafio</div>' +
+              '<div>' + cx.statement + '</div>' +
+            '</div>' +
             '<div class="checkpoints-timeline">' + cpHtml + '</div>' +
           '</section>'
         );
@@ -417,9 +470,15 @@
             '<h3>' + c.title + '</h3>' +
             '<span class="badge">' + (c.topic || '') + '</span>' +
           '</div>' +
-          '<div>' + c.meaning + '</div>' +
-          '<div class="interp-good"><strong>✓ Como escrever na prova:</strong><br/>' + c.goodModel + '</div>' +
-          '<div class="interp-bad"><strong>✕ Pegadinha (NÃO escreva):</strong><br/>' + c.badTrap + '</div>' +
+          '<div class="interp-meaning">' + c.meaning + '</div>' +
+          '<div class="interp-good">' +
+            '<div class="interp-label">✓ Como escrever na prova</div>' +
+            '<div class="interp-body">' + c.goodModel + '</div>' +
+          '</div>' +
+          '<div class="interp-bad">' +
+            '<div class="interp-label">✕ Pegadinha (NÃO escreva)</div>' +
+            '<div class="interp-body">' + c.badTrap + '</div>' +
+          '</div>' +
         '</article>'
       );
     }).join('');

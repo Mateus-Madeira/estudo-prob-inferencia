@@ -2730,7 +2730,7 @@
         {
           title: '2. "Pelo menos um" e "No máximo n-1" pelo complementar',
           trigger: r`Eventos com muitas uniões ou condições "no máximo"`,
-          trick: r`Negue o evento! "Pelo menos um" $= 1 - P(\text{nenhum})$; "no máximo $n-1$" $= (A_1\cap\dots\cap A_n)^c$.`,
+          trick: r`Negue o evento!<ul><li>"Pelo menos um" $= 1 - P(\text{nenhum})$</li><li>"No máximo $n-1$" $= (A_1\cap\dots\cap A_n)^c$</li></ul>`,
           example: r`"No máximo 2 de 3" $= (A\cap B\cap C)^c = A^c \cup B^c \cup C^c$.`
         },
         {
@@ -2754,7 +2754,7 @@
         {
           title: '6. Razão consecutiva na Binomial e Poisson',
           trigger: r`Enunciado relaciona $P(X=k)$ com $P(X=k+1)$`,
-          trick: r`<strong>Binomial</strong>: $\frac{P(X=k+1)}{P(X=k)} = \frac{p}{1-p}\frac{n-k}{k+1}$. <strong>Poisson</strong>: $\frac{P(X=k+1)}{P(X=k)} = \frac{\lambda}{k+1}$.`,
+          trick: r`<ul><li><strong>Binomial:</strong> $\frac{P(X=k+1)}{P(X=k)} = \frac{p}{1-p}\frac{n-k}{k+1}$</li><li><strong>Poisson:</strong> $\frac{P(X=k+1)}{P(X=k)} = \frac{\lambda}{k+1}$</li></ul>`,
           example: r`Na Poisson, $P(X=1)=0{,}1$ e $P(X=2)=0{,}2 \implies \lambda/2 = 2 \implies \lambda=4$.`
         },
         {

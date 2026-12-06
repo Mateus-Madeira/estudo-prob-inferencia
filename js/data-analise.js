@@ -2723,13 +2723,13 @@
         {
           title: '1. Kit de 6 Contraexemplos de Bolso (V/F)',
           trigger: r`Questões de Verdadeiro ou Falso em Topologia, Limites, Derivadas ou Riemann`,
-          trick: r`Teste na hora: <strong>(1)</strong> $\bigcap (-1/n,1/n)=\{0\}$ (interseção inf. de abertos); <strong>(2)</strong> $\bigcup [1/n,1]=(0,1]$ (união inf. de fechados); <strong>(3)</strong> $|x|$ (derivada simétrica existe); <strong>(4)</strong> $x^2\sin(1/x)$ (derivável não-$C^1$); <strong>(5)</strong> $e^{-1/x^2}$ ($C^\infty$ não analítica); <strong>(6)</strong> Dirichlet $+1/-1$ ($|f|$ integrável, $f$ não).`,
+          trick: r`Teste na hora:<ul><li>$\bigcap (-1/n,1/n)=\{0\}$ (interseção inf. de abertos);</li><li>$\bigcup [1/n,1]=(0,1]$ (união inf. de fechados);</li><li>$|x|$ (derivada simétrica existe, mas não é derivável);</li><li>$x^2\sin(1/x)$ (derivável não-$C^1$);</li><li>$e^{-1/x^2}$ ($C^\infty$ não analítica);</li><li>Dirichlet $+1/-1$ ($|f|$ integrável, $f$ não).</li></ul>`,
           example: r`Com esses 6 exemplos na manga, 80% das pegadinhas de V/F caem em segundos.`
         },
         {
           title: '2. Receita ε-δ com Truncamento |x - a| < 1',
           trigger: r`Limites de polinômios ou frações racionais por ε-δ`,
-          trick: r`Fatore $|f(x)-L| = |x-a|\cdot g(x)$. Imponha $|x-a| < 1$ (ou metade da distância ao polo), ache um teto constante $g(x) < M$, e responda $\delta = \min\{1,\; \varepsilon/M\}$.`,
+          trick: r`<ol><li>Fatore $|f(x)-L| = |x-a|\cdot g(x)$.</li><li>Imponha $|x-a| < 1$ (ou metade da distância ao polo) para achar um teto constante $g(x) < M$.</li><li>Responda $\delta = \min\{1,\; \varepsilon/M\}$.</li></ol>`,
           example: r`Para $x^2 \to 9$ ($x\to 3$): $|x-3|<1 \implies |x+3|<7 \implies \delta = \min\{1, \varepsilon/7\}$.`
         },
         {
@@ -2747,7 +2747,7 @@
         {
           title: '5. Derivadas Altas f⁽²⁰⁰³⁾(0) via Resto Modular',
           trigger: r`Pedir derivada de ordem muito alta de função racional simples`,
-          trick: r`Expanda $\frac{x^r}{1 + c x^d} = \sum_{k=0}^\infty (-c)^k x^{dk + r}$. Resolva $dk + r = n$: se $k$ não for inteiro, a derivada é $0$; se for inteiro, vale $n! (-c)^k$.`,
+          trick: r`<ol><li>Expanda $\frac{x^r}{1 + c x^d} = \sum_{k=0}^\infty (-c)^k x^{dk + r}$.</li><li>Resolva $dk + r = n$:<ul><li>Se $k$ não for inteiro, a derivada é $0$;</li><li>Se $k$ for inteiro, vale $n! (-c)^k$.</li></ul></li></ol>`,
           example: r`Em $x^5/(1+x^6)$: $2003 - 5 = 1998 = 6\times 333$ ($k=333$ ímpar) $\implies -2003!$.`
         },
         {
@@ -2759,13 +2759,13 @@
         {
           title: '7. Checagem Rápida dos 2 Extremos de Séries',
           trigger: r`Fechar ou abrir colchetes no intervalo de convergência $[x_0-R, x_0+R]$`,
-          trick: r`Se o denominador tem $n^p$ com $p > 1$ ($n^2$): fecha os dois lados! Se tem $n^1$ ($/n$): onde o termo fica todo positivo vira harmônica (abre); onde alterna sinal vira Leibniz (fecha).`,
+          trick: r`<ul><li><strong>Denominador $n^p$ com $p > 1$ (ex: $n^2$):</strong> fecha os dois lados!</li><li><strong>Denominador $n^1$ (ex: $/n$):</strong> onde o termo fica todo positivo vira harmônica (abre); onde alterna sinal vira Leibniz (fecha).</li></ul>`,
           example: r`$\sum (2x+1)^n/n^2 \implies [-1, 0]$; já $\sum (2x+1)^n/n \implies [-1, 0)$.`
         },
         {
           title: '8. Critério de Medida Nula & Escada de Regularidade',
           trigger: r`Decidir integrabilidade de Riemann ou existência de primitiva`,
-          trick: r`Descontinuidades enumeráveis (Thomae, escada) ou Cantor $\chi_K$ $\implies$ medida nula $\implies$ integrável! Salto $\implies$ integrável, MAS nunca é derivada (Darboux).`,
+          trick: r`<ul><li><strong>Descontinuidades enumeráveis</strong> (Thomae, escada) ou Cantor $\chi_K$ $\implies$ medida nula $\implies$ integrável!</li><li><strong>Salto</strong> $\implies$ integrável, MAS nunca é derivada (Teorema de Darboux).</li></ul>`,
           example: r`Integrar melhora a regularidade: limitada integrável $\xrightarrow{\int}$ Lipschitz (contínua).`
         }
       ],

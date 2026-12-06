@@ -25,7 +25,7 @@
               body: r`<p>Quando sabemos apenas que uma variável é <strong>não-negativa</strong> ($Y \ge 0$) e conhecemos sua média $E[Y]$, a <strong>Desigualdade de Markov</strong> fornece um limite superior universal:</p>
               $$P(Y \ge a) \le \frac{E[Y]}{a}, \quad \text{para todo } a > 0.$$`,
               intuition: r`Se a média de uma receita positiva é $3.000$, não é possível que metade dos dias fature $12.000$ ou mais — pois só isso já puxaria a média para pelo menos $6.000$!`,
-              shortcut: r`<strong>Checagem de 2 segundos:</strong> se o intervalo é <strong>simétrico</strong> em torno de $\mu$ ($[\mu-a, \mu+a]$), Chebyshev dá cota direto para $P(|Y-\mu| \ge a)$; se pede apenas $P(Y \ge a)$ ($Y\ge 0$), é <strong>Markov</strong>!`
+              shortcut: r`<strong>Detector de Markov:</strong> viu $P(Y \ge a)$ e o enunciado só dá $E[Y]$ (sem variância!) com $Y \ge 0$? É Markov na hora: $\text{Média}/\text{Limiar}$!`
             },
             example: {
               title: 'Exemplo Guiado · Markov vs. Chebyshev',
@@ -57,7 +57,7 @@
                     r`Nesses casos, aplica-se Markov a $|Y|$ ou $(Y-\mu)^2$ (que origina Chebyshev!).`
                   ],
                   pitfalls: r`Não conhecer a variância é justamente o motivo para usar Markov em vez de Chebyshev!`,
-                  shortcut: r`Viu $P(X \ge a)$ e só sabe $E[X]$ ($X \ge 0$)? É Markov direto: $\text{Média}/\text{Limiar} = 50/200 = 1/4$!`
+                  shortcut: r`Viu $P(Y \ge a)$ só com $E[Y]$? Lembre que Markov EXIGE $Y \ge 0$ (não vale se $Y$ puder ser negativo).`
                 }
               },
               {
@@ -78,12 +78,11 @@
                 explanation: {
                   idea: r`Como $Y \ge 0$ e só conhecemos $E[Y]$, aplicamos Markov diretamente.`,
                   steps: [
-                    r`<strong>Passo 1 (Identificar $\mu, \sigma$ e $k$):</strong> Temos $\mu = 100$, $\sigma = 5$, e o intervalo $(90, 110)$ corresponde a $|X - 100| < 10$.`,
-                    r`<strong>Passo 2 (Expressar em desvios padrão):</strong> $k\sigma = 10 \implies k = \frac{10}{5} = 2$ desvios padrão.`,
-                    r`<strong>Passo 3 (Aplicar Chebyshev):</strong> $P(|X - 100| < 2\sigma) \ge 1 - \frac{1}{2^2} = 1 - \frac{1}{4} = \frac{3}{4} = 75\%$.`
+                    r`<strong>Passo 1 (Identificar média e limiar):</strong> Temos $Y \ge 0$, $E[Y] = 3.000$ e limiar $a = 12.000$ (sem informação sobre a variância).`,
+                    r`<strong>Passo 2 (Aplicar Desigualdade de Markov):</strong> $P(Y \ge 12.000) \le \frac{E[Y]}{12.000} = \frac{3.000}{12.000} = \frac{1}{4} = 0{,}25$.`
                   ],
                   pitfalls: r`Elevar a razão ao quadrado (dando $1/16$) confundiria Markov com Chebyshev sem ter a variância.`,
-                  shortcut: r`Distância do centro ($10$) dividido por $\sigma$ ($5$) dá $k = 2 \implies 1 - 1/2^2 = 75\%$!`
+                  shortcut: r`Markov direto: $\text{Média}/\text{Limiar} = 3000/12000 = 1/4 = 0{,}25$ em 2 segundos!`
                 }
               }
             ]
@@ -97,7 +96,7 @@
               $$P(|Y - \mu| \ge \varepsilon) \le \frac{\text{Var}(Y)}{\varepsilon^2} \iff P(|Y - \mu| < \varepsilon) \ge 1 - \frac{\text{Var}(Y)}{\varepsilon^2}.$$
               <p>Para a média amostral $\bar{Y}_n$, $\text{Var}(\bar{Y}_n) = \sigma^2/n$, logo $P(|\bar{Y}_n - \mu| \ge \varepsilon) \le \frac{\sigma^2}{n\varepsilon^2} \to 0$ (Lei Fraca dos Grandes Números!).</p>`,
               intuition: r`Chebyshev serve para qualquer distribuição com variância finita — por isso o tamanho amostral $n$ que ela exige é bem maior (mais conservador) do que o obtido pelo TCL.`,
-              shortcut: r`<strong>Regra da potência de $n$:</strong> se $E$ cai pela metade, $n$ precisa ser multiplicado por $4$; se $n$ dobra, a margem de erro encolhe apenas por $\sqrt{2} \approx 1{,}414$.`
+              shortcut: r`<strong>Chebyshev em 2 segundos:</strong> intervalo simétrico $(\mu - \varepsilon, \mu + \varepsilon)$ com $\sigma$ dado? Calcule $k = \varepsilon/\sigma$ e responda $1 - 1/k^2$!`
             },
             example: {
               title: 'Exemplo Guiado · Moeda lançada 100 vezes',
@@ -124,11 +123,11 @@
                 explanation: {
                   idea: r`Aplicamos Chebyshev com desvio $\varepsilon = 8$ e variância $\sigma^2 = 16$.`,
                   steps: [
-                    r`<strong>Passo 1 (Fórmula da margem):</strong> $E = z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$ com $z_{0{,}025} = 1{,}96$.`,
-                    r`<strong>Passo 2 (Substituir para $n=100$):</strong> $\sqrt{100} = 10 \implies E = 1{,}96\cdot\frac{20}{10} = 1{,}96 \times 2 = 3{,}92$.`
+                    r`<strong>Passo 1 (Identificar $\sigma^2$ e $\varepsilon$):</strong> Temos $\mu = 50$, $\sigma^2 = 16$ e o desvio pedido é $\varepsilon = 8$.`,
+                    r`<strong>Passo 2 (Aplicar Desigualdade de Chebyshev):</strong> $P(|Y - 50| \ge 8) \le \frac{\sigma^2}{\varepsilon^2} = \frac{16}{8^2} = \frac{16}{64} = 0{,}25$.`
                   ],
                   pitfalls: r`Esquecer de elevar $\varepsilon$ ao quadrado daria $16/8 = 2$; e $0{,}75$ é o limite INFERIOR do evento complementar $P(|Y-50|<8)$.`,
-                  shortcut: r`Para $n = 100$, $\sqrt{n} = 10$, logo $EP = \sigma/10 = 2$ e a margem $95\%$ é praticamente $2 \times 2 = 4$ ($3{,}92$)!`
+                  shortcut: r`Chebyshev direto: $\sigma^2/\varepsilon^2 = 16/64 = 0{,}25$ (ou em desvios padrão $k = 8/4 = 2 \implies 1/k^2 = 0{,}25$).`
                 }
               },
               {
@@ -150,11 +149,11 @@
                 explanation: {
                   idea: r`Usamos a forma complementar de Chebyshev para $\bar{Y}_n$, onde $\text{Var}(\bar{Y}_n) = \sigma^2/n$.`,
                   steps: [
-                    r`<strong>Passo 1 (Relação $n$ vs $E$):</strong> De $E = z\frac{\sigma}{\sqrt{n}}$, isolamos $n = \left(\frac{z\sigma}{E}\right)^2$.`,
-                    r`<strong>Passo 2 (Trocar $E$ por $E/3$):</strong> $n' = \left(\frac{z\sigma}{E/3}\right)^2 = 3^2 \left(\frac{z\sigma}{E}\right)^2 = 9n$.`
+                    r`<strong>Passo 1 (Montar Chebyshev para $\bar{Y}_n$):</strong> Como $\text{Var}(\bar{Y}_n) = \frac{\sigma^2}{n} = \frac{9}{n}$ e $\varepsilon = 0{,}5$, temos $P(|\bar{Y}_n - \mu| < 0{,}5) \ge 1 - \frac{9}{n(0{,}5)^2} = 1 - \frac{36}{n}$.`,
+                    r`<strong>Passo 2 (Resolver para $0{,}95$):</strong> Impondo $1 - \frac{36}{n} \ge 0{,}95 \implies \frac{36}{n} \le 0{,}05 \implies n \ge \frac{36}{0{,}05} = 720$.`
                   ],
                   pitfalls: r`Usar $z=1{,}96$ ($n \approx 139$) assume Normalidade/TCL; Chebyshev não faz nenhuma suposição sobre a forma da distribuição e exige $n \ge 720$.`,
-                  shortcut: r`Regra quadrática do tamanho amostral: reduzir a margem de erro por um fator $c$ exige multiplicar $n$ por $c^2$ ($3^2 = 9$)!`
+                  shortcut: r`Chebyshev para $n$ de $\bar{Y}_n$: $n \ge \frac{\sigma^2}{\alpha\,\varepsilon^2} = \frac{9}{0{,}05 \cdot 0{,}25} = 720$!`
                 }
               }
             ]
@@ -167,7 +166,7 @@
               body: r`<p>Pelo <strong>Teorema Central do Limite (TCL)</strong>, para amostras iid com variância finita $\sigma^2$, temos $\bar{Y}_n \approx N(\mu,\; \sigma^2/n)$ quando $n$ é grande.</p>
               <p>Pelo <strong>Teorema do Mapeamento Contínuo (CMT)</strong>, se um estimador converge em probabilidade ($\hat{\theta}_n \stackrel{P}{\to} \theta$) e $g$ é contínua em $\theta$, então $g(\hat{\theta}_n) \stackrel{P}{\to} g(\theta)$.</p>`,
               intuition: r`Na prática, se já provamos que $S^2 \stackrel{P}{\to} \sigma^2$, o CMT entrega imediatamente que o desvio padrão amostral $S = \sqrt{S^2}$ converge em probabilidade para $\sigma$!`,
-              shortcut: r`<strong>Sinais da soma/média pelo TCL:</strong> $S_n = \sum Y_i$ tem média $n\mu$ e DP $\sqrt{n}\sigma$; já $\bar{Y}_n$ tem média $\mu$ e DP $\sigma/\sqrt{n}$!`
+              shortcut: r`<strong>TCL + CMT + Slutsky:</strong> padronizou $\bar{Y}_n$ com $\sigma$ conhecido? Vai para $N(0,1)$ pelo TCL; trocou $\sigma$ por $S$? $S \stackrel{P}{\to} \sigma$ pelo CMT e o quociente ainda vai para $N(0,1)$ por Slutsky!`
             },
             example: {
               title: 'Exemplo Guiado · LGN vs. TCL na Média Amostral',
@@ -199,7 +198,7 @@
                     r`Dividindo $\sigma^2$ por $n$: $\bar{Y}_n \approx N\left(\frac{1}{100},\; \frac{1}{10000n}\right)$.`
                   ],
                   pitfalls: r`Usar $\mu = 100$ confunde parametrização de taxa com parametrização de escala (média).`,
-                  shortcut: r`Padronizou subtraindo a média e dividindo por $\sigma/\sqrt{n}$? O limite pelo TCL é sempre $N(0,1)$!`
+                  shortcut: r`Pelo TCL, $\bar{Y}_n \approx N(\mu, \sigma^2/n)$: na $\text{Exp}(100)$, $\mu = 1/100$ e $\sigma^2 = 1/10000 \implies \text{Var}(\bar{Y}_n) = \frac{1}{10000n}$.`
                 }
               },
               {
@@ -224,7 +223,7 @@
                     r`Pelo CMT, $S^2 \stackrel{P}{\to} \sigma^2 \implies \sqrt{S^2} \stackrel{P}{\to} \sqrt{\sigma^2} = \sigma$.`
                   ],
                   pitfalls: r`Note que $E[S] \neq \sigma$ (raiz quadrada é côncava, logo $S$ é viciado por Jensen!), mas mesmo assim $S$ é consistente por CMT.`,
-                  shortcut: r`Cuidado: $S_n$ tem variância $n\sigma^2$ (DP $\sqrt{n}\sigma$); $\bar{Y}_n$ tem variância $\sigma^2/n$ (DP $\sigma/\sqrt{n}$).`
+                  shortcut: r`Convergência em probabilidade + função contínua ($g(x) = \sqrt{x}$ em $x > 0$) = Teorema do Mapeamento Contínuo (CMT)!`
                 }
               }
             ]
@@ -260,7 +259,7 @@
                     r`Isolando e dividindo por $n-1$: $S^2 = \frac{n}{n-1}\left[\frac{1}{n}\sum (Y_i-\mu)^2 - (\bar{Y}-\mu)^2\right]$.`
                   ],
                   pitfalls: r`O sinal entre os dois termos dentro do colchete é MENOS, pois a média amostral $\bar{Y}$ minimiza a soma de quadrados (logo $\sum(Y_i-\bar{Y})^2 \le \sum(Y_i-\mu)^2$).`,
-                  shortcut: r`Sempre que aparecer $P(|X - \mu| < a)$ com $\mu$ e $\sigma$ dados (sem saber a distribuição), traduza $a = k\sigma$ e aplique Chebyshev!`
+                  shortcut: r`Identidade clássica de desvios quadráticos: $\sum (Y_i - \bar{Y})^2 = \sum (Y_i - \mu)^2 - n(\bar{Y} - \mu)^2$!`
                 }
               },
               {
@@ -286,7 +285,7 @@
                     r`Logo $S^2 \stackrel{P}{\to} \sigma^2$ para qualquer população com variância finita.`
                   ],
                   pitfalls: r`Não é necessário supor Normalidade para a consistência de $S^2$ — apenas $\text{Var}(Y_1) = \sigma^2 < \infty$.`,
-                  shortcut: r`Para $1 - \frac{1}{k^2} = 0{,}96$, pense: $\frac{1}{k^2} = 0{,}04 = \frac{1}{25} \implies k = 5$!`
+                  shortcut: r`Por LGN, $\frac{1}{n}\sum (Y_i-\mu)^2 \stackrel{P}{\to} \sigma^2$ e $(\bar{Y}-\mu)^2 \stackrel{P}{\to} 0 \implies S^2 \stackrel{P}{\to} \sigma^2$.`
                 }
               },
               {
@@ -313,7 +312,7 @@
                     r`Pelo Teorema de Slutsky, a razão converge em distribuição para $N(0,1)/1 = N(0,1)$.`
                   ],
                   pitfalls: r`Dizer que $t \sim t_{n-1}$ exatamente sem supor Normalidade é falso (a independência entre $\bar{Y}$ e $S^2$ caracteriza a Normal).`,
-                  shortcut: r`Com $n=100$, $\sigma_{\bar{X}} = \sigma/10$: o intervalo fica $10\times$ mais estreito para o mesmo $k$!`
+                  shortcut: r`Numerador $\stackrel{D}{\to} N(0,1)$ (TCL) e denominador $S/\sigma \stackrel{P}{\to} 1$ (CMT) $\implies$ quociente $\stackrel{D}{\to} N(0,1)$ por Slutsky!`
                 }
               }
             ]
@@ -347,7 +346,7 @@
                     r`Logo $W = \frac{(X_n - Y_m) - (n - m)}{\sqrt{n+m}} \stackrel{D}{\to} N(0,1)$ quando $n, m \to \infty$.`
                   ],
                   pitfalls: r`Subtrair as variâncias ($n-m$) em vez de somar ($n+m$) é um erro clássico ao lidar com diferença de variáveis independentes.`,
-                  shortcut: r`Em $n=400$, $\sqrt{n} = 20$: $p(1-p) \le 0{,}25 \implies EP \le 0{,}5/20 = 0{,}025$!`
+                  shortcut: r`Diferença de médias/somas padronizada pelo desvio padrão determinístico $\sqrt{n+m}$ vai para $N(0,1)$ pelo TCL!`
                 }
               },
               {
@@ -373,7 +372,7 @@
                     r`Por Chebyshev, $\frac{X_n+Y_m}{n+m} \stackrel{P}{\to} 1$; pelo CMT, $\sqrt{\frac{n+m}{X_n+Y_m}} \stackrel{P}{\to} 1$.`
                   ],
                   pitfalls: r`Esquecer de justificar a convergência do denominador aleatório antes de concluir $N(0,1)$ deixa a demonstração incompleta.`,
-                  shortcut: r`Use o pior caso conservador ($p=0{,}5$): $n = \left(\frac{z}{2E}\right)^2$, muito rápido com $z \approx 2 \implies n \approx 1/E^2$!`
+                  shortcut: r`$\frac{X_n + Y_m}{n+m}$ é a média amostral de $n+m$ Poissons(1) iid, logo converge em $P$ para $\mu = 1$ pela LGN!`
                 }
               },
               {
@@ -393,11 +392,11 @@
                 explanation: {
                   idea: r`O Teorema de Slutsky permite multiplicar uma variável assintoticamente Normal por um termo que converge em probabilidade para constante.`,
                   steps: [
-                    r`<strong>Passo 1 (Fatorar a troca de $1{,}96$ para $2{,}576$):</strong> $n_{99\%} = \left(\frac{2{,}576}{1{,}96}\right)^2 n_{95\%}$.`,
-                    r`<strong>Passo 2 (Conta aproximada):</strong> $\frac{2{,}576}{1{,}96} \approx 1{,}314 \implies (1{,}314)^2 \approx 1{,}73$ ($73\%$ a mais de amostra!).`
+                    r`<strong>Passo 1 (Identificar as duas convergências):</strong> Da Etapa 1 temos $W \stackrel{D}{\to} N(0,1)$ e da Etapa 2 temos $\sqrt{\frac{n+m}{X_n+Y_m}} \stackrel{P}{\to} 1$ (constante).`,
+                    r`<strong>Passo 2 (Aplicar o Teorema de Slutsky):</strong> Pelo produto de convergência em distribuição com constante em probabilidade, $R = W \cdot \sqrt{\frac{n+m}{X_n+Y_m}} \stackrel{D}{\longrightarrow} N(0,1)\cdot 1 = N(0,1)$.`
                   ],
                   pitfalls: r`Note que $R$ não converge em probabilidade para $1$ — o produto converge em <em>distribuição</em> para $N(0,1)$.`,
-                  shortcut: r`Passar de $95\%$ para $99\%$ de confiança aumenta $n$ em cerca de $73\%$ ($\approx (2{,}58/1{,}96)^2$).`
+                  shortcut: r`$W \stackrel{D}{\to} N(0,1)$ multiplicado por termo que vai em $P$ para $1$ $\implies N(0,1)$ direto por Slutsky!`
                 }
               }
             ]
@@ -425,7 +424,7 @@
                 <li><strong>Distribuição Amostral</strong>: distribuição de probabilidade do estimador ao variar todas as amostras possíveis.</li>
               </ul>`,
               intuition: r`Quando listamos todas as amostras possíveis com reposição de uma população pequena e calculamos $\bar{Y}$ em cada uma, a média de todas as médias amostrais $E[\bar{Y}]$ é sempre igual à média populacional $\mu$!`,
-              shortcut: r`<strong>Diferenciação instantânea:</strong> apareceu símbolo de variável aleatória ($\bar{Y}, \hat{p}, S^2$)? É <strong>Estimador</strong>. Apareceu número calculado ($0{,}72$; $24{,}5$)? É <strong>Estimativa</strong>.`
+              shortcut: r`<strong>Estimador vs Estimativa:</strong> apareceu variável aleatória ($\bar{Y}, \hat{p}, S^2$) antes da coleta? É <strong>Estimador</strong>; é um número concreto observado após a coleta? É <strong>Estimativa</strong>!`
             },
             example: {
               title: 'Exemplo Guiado · Identificando os 5 elementos',
@@ -454,7 +453,7 @@
                     r`$E[\bar{Y}] = E\left[\frac{Y_1+Y_2}{2}\right] = \frac{1}{2}(E[Y_1]+E[Y_2]) = \frac{1}{2}(\mu+\mu) = \mu$.`
                   ],
                   pitfalls: r`Já para a <em>mediana</em> amostral, a média da distribuição amostral não coincide necessariamente com a mediana populacional.`,
-                  shortcut: r`Estimador = fórmula aleatória antes dos dados ($\bar{Y}$); Estimativa = número concreto depois dos dados ($12{,}4$).`
+                  shortcut: r`$E[\bar{Y}] = \mu$ é uma propriedade exata para QUALQUER $n \ge 1$ (inclusive $n=2$!).`
                 }
               },
               {
@@ -479,7 +478,7 @@
                     r`<strong>Estimador:</strong> $\hat{p} = X/25$ (onde $X \sim \text{Bin}(25, p)$ sob a hipótese do fabricante).`
                   ],
                   pitfalls: r`Confundir $0{,}80$ com o parâmetro (em vez de hipótese sobre $p$) ou confundir estimador com estimativa (o número final).`,
-                  shortcut: r`Antes da coleta ($S^2$), é variável aleatória (Estimador); depois da coleta ($s^2=8{,}4$), é um número fixo (Estimativa).`
+                  shortcut: r`Parâmetro = $p$ (desconhecido, fixo na população); Estimador = $\hat{p} = X/25$ (variável aleatória na amostra).`
                 }
               }
             ]
@@ -492,7 +491,7 @@
               body: r`<p>Se $Y \sim N(\mu, \sigma^2)$, então a média de uma amostra aleatória de tamanho $n$ segue exatamente:</p>
               $$\bar{Y} \sim N\left(\mu,\; \frac{\sigma^2}{n}\right), \quad \text{com Erro Padrão } EP(\bar{Y}) = \frac{\sigma}{\sqrt{n}}.$$`,
               intuition: r`$\sigma$ mede o espalhamento de <strong>um indivíduo</strong>; $\sigma/\sqrt{n}$ mede o espalhamento da <strong>média de $n$ indivíduos</strong>. Quanto maior $n$ (ou menor $\sigma$), mais concentrada fica $\bar{Y}$ em torno de $\mu$!`,
-              shortcut: r`<strong>Regra do $EP = \sigma/\sqrt{n}$:</strong> ao passar de 1 indivíduo para a média de $n$ indivíduos, o escore $z$ multiplica por $\sqrt{n}$!`
+              shortcut: r`<strong>Regra do $EP = \sigma/\sqrt{n}$:</strong> ao passar de 1 indivíduo para a média de $n$ indivíduos, divida o desvio padrão por $\sqrt{n}$ (nunca por $n$!).`
             },
             example: {
               title: 'Exemplo Guiado · Padronizando Ȳₙ Passo a Passo',
@@ -524,7 +523,7 @@
                     r`Para $\bar{Y}$ ($n=16$): $EP = 10/4 = 2{,}5$, logo $10$ unidades valem $z = 10/2{,}5 = 4$ erros padrões ($P(|Z|<4) \approx 99{,}99\%$).`
                   ],
                   pitfalls: r`Esquecer de dividir $\sigma$ por $\sqrt{n}$ faz parecer que as duas probabilidades são iguais.`,
-                  shortcut: r`Erro padrão de $\bar{Y}$ é sempre $\sigma/\sqrt{n}$ (divide por $\sqrt{n}$, não por $n$!).`
+                  shortcut: r`Para $n=16$, o erro padrão cai por $\sqrt{16} = 4$ (de $10$ para $2{,}5$), fazendo $\pm 10$ virar $\pm 4$ desvios padrão ($\approx 99{,}99\%$)!`
                 }
               },
               {
@@ -550,7 +549,7 @@
                     r`Escore padronizado: $z = \frac{1200 - 1050}{40} = 3{,}75$, cuja probabilidade na cauda é $\approx 0{,}00009$.`
                   ],
                   pitfalls: r`Concluir que $1200$ é normal porque $1200 - 1050 = 150 < 200$ confunde $\sigma$ individual com $EP = \sigma/\sqrt{n}$.`,
-                  shortcut: r`Como $\sigma$ é conhecido, a média exata da Normal tem distribuição exata Normal; multiplique $z$ por $\sqrt{n}$ ao sair de $n=1$ para $n=16$!`
+                  shortcut: r`$EP = 200/\sqrt{25} = 40$; $z = (1200-1050)/40 = 3{,}75$ — acima de $3$ já é raríssimo sob amostragem aleatória!`
                 }
               }
             ]
@@ -567,7 +566,7 @@
                 <li><strong>Razão de variâncias (2 amostras indep.)</strong>: $F = \frac{S_A^2/\sigma_A^2}{S_B^2/\sigma_B^2} \sim F_{(n_A-1,\; n_B-1)}$.</li>
               </ul>`,
               intuition: r`Explore o visualizador abaixo: note como a curva $t_\nu$ tem caudas mais altas que $N(0,1)$ quando $\nu$ é pequeno, enquanto $\chi^2$ e $F$ são sempre positivas e assimétricas à direita.`,
-              shortcut: r`<strong>Atalho da tabela $t$ vs $Z$:</strong> $\sigma$ conhecido $\to Z$; $\sigma$ desconhecido (usa $S$) $\to t_{n-1}$. E o intervalo $t$ é sempre mais largo que o $Z$!`
+              shortcut: r`<strong>Pivotal Normal em 3 segundos:</strong> média com $\sigma$ conhecido $\to Z$; média com $\sigma$ desconhecido $\to t_{n-1}$; variância $\to \chi^2_{n-1}$; razão de 2 variâncias $\to F_{(n_A-1, n_B-1)}$.`
             },
             visualizer: { type: 'samplingDist' },
             example: {
@@ -596,11 +595,11 @@
                 explanation: {
                   idea: r`Pela simetria da $t_{20}$ em torno de $0$, a probabilidade fora de $[-2{,}85, 2{,}85]$ divide-se ao meio entre as duas caudas.`,
                   steps: [
-                    r`<strong>Passo 1 (Identificar os graus de liberdade):</strong> Com $n = 10$ observações, $\nu = n - 1 = 9$.`,
-                    r`<strong>Passo 2 (Comparar $t_9$ com $N(0,1)$):</strong> Como a distribuição $t$ tem caudas mais pesadas que a Normal Padrão ($t_9$ tem variância $9/7 > 1$), o quantil $t_{9,\, 0{,}975} \approx 2{,}262$ é maior que $z_{0{,}975} = 1{,}96$.`
+                    r`<strong>Passo 1 (Probabilidade das duas caudas):</strong> Como $P(-2{,}85 \le Y \le 2{,}85) = 0{,}99$, a probabilidade fora do intervalo vale $P(|Y| > 2{,}85) = 1 - 0{,}99 = 0{,}01$.`,
+                    r`<strong>Passo 2 (Dividir por simetria):</strong> Pela simetria da $t_{20}$ em torno de zero, a cauda direita vale metade: $P(Y > 2{,}85) = \frac{0{,}01}{2} = 0{,}005$.`
                   ],
                   pitfalls: r`Marcar $0{,}01$ esquece de dividir por $2$ (isso só valeria para uma distribuição unilateral ou se o intervalo fosse $(-\infty, 2{,}85]$).`,
-                  shortcut: r`Regra visual: $t_\nu$ sempre tem caudas mais gordas que $Z$, logo $t_{\nu,\, 1-\alpha/2} > z_{1-\alpha/2}$ para todo $\nu < \infty$!`
+                  shortcut: r`Na $t_\nu$ simétrica em $0$, área central $= 0{,}99 \implies$ cada cauda vale $(1 - 0{,}99)/2 = 0{,}005$!`
                 }
               },
               {
@@ -625,7 +624,7 @@
                     r`Como não são simétricas, os dois quantis das caudas de $2{,}5\%$ precisam ser lidos separadamente (e na $F$, trocar $(d_1,d_2)$ por $(d_2,d_1)$ inverte a razão: $1/F_{d_1,d_2} \sim F_{d_2,d_1}$).`
                   ],
                   pitfalls: r`Tentar usar $y_1 = -y_2$ (regra da $Z$ e da $t$) em tabelas de $\chi^2$ ou $F$ é um erro clássico.`,
-                  shortcut: r`Quando $\sigma$ é desconhecido, você NÃO pode usar $Z$ com $n$ pequeno — o pivotal exato é $\frac{\bar{Y}-\mu}{S/\sqrt{n}} \sim t_{n-1}$.`
+                  shortcut: r`$\chi^2$ e $F$ são somas/razões de quadrados: suporte $(0, \infty)$ e assimetria à direita (caudas NÃO são simétricas!).`
                 }
               }
             ]
@@ -662,7 +661,7 @@
                     r`$\left|\frac{\bar{Y}-\mu}{s/\sqrt{n}}\right| \le \frac{5}{1{,}2} \approx 4{,}17$ numa $t_{24}$, dando área $\approx 0{,}9997$.`
                   ],
                   pitfalls: r`Esquecer de dividir $s=6$ por $\sqrt{25}=5$ ou usar $gl=25$ em vez de $24$.`,
-                  shortcut: r`Proporção amostral: $\hat{p} = X/n$ (variável aleatória) é o estimador; $x/n$ observado é a estimativa.`
+                  shortcut: r`$\sigma$ desconhecido + Normal $\implies$ troque $Z$ por $t_{n-1}$: aqui $t_{24}$ com $EP = 6/\sqrt{25} = 1{,}2$.`
                 }
               },
               {
@@ -688,7 +687,7 @@
                     r`Como $0{,}0292$ está muito próximo de zero na $\chi^2_{15}$ (cuja média é $15$), a probabilidade de superar é praticamente $100\%$.`
                   ],
                   pitfalls: r`Usar $\sigma=600$ no lugar de $\sigma^2 = 360.000$ é o erro mais comum nessa questão.`,
-                  shortcut: r`No caso Bernoulli, $\sigma^2 = p(1-p)$, logo $EP(\hat{p}) = \sqrt{p(1-p)/n}$!`
+                  shortcut: r`Pivotal da variância: multiplique $S^2$ por $(n-1)/\sigma^2 = 15/600^2$ para cair direto na $\chi^2_{15}$!`
                 }
               },
               {
@@ -712,7 +711,7 @@
                     r`Na Parte 2, como a variância populacional é $360.000$, uma variância amostral maior que $700$ ocorre praticamente sempre.`
                   ],
                   pitfalls: r`Nunca atribua a probabilidade à hipótese (ex: "99,97% de chance de o treinamento funcionar").`,
-                  shortcut: r`Sempre compare $z = (\hat{p}-p_0)/EP_0$: se $|z| > 2$ ou $3$, é altamente improvável sob $p_0$!`
+                  shortcut: r`Probabilidade sob $\mu=10\%$ ou $\sigma=600$ mede compatibilidade da amostra com a hipótese, nunca a chance da hipótese!`
                 }
               }
             ]
@@ -747,7 +746,7 @@
                     r`Logo $Z = \frac{50-30}{20{,}71} \approx 0{,}97 \implies P(Z > 0{,}97) \approx 16{,}6\%$.`
                   ],
                   pitfalls: r`Subtrair as variâncias ou esquecer a raiz quadrada altera totalmente o escore $Z$.`,
-                  shortcut: r`Pense na média: $n=25$ aperta a curva em torno de $1050$ ($\sigma/\sqrt{25} = 40$), enquanto $n=1$ tem $\sigma = 200$!`
+                  shortcut: r`Amostras independentes: $\text{Var}(\bar{Y}_A - \bar{Y}_B) = \frac{\sigma_A^2}{n_A} + \frac{\sigma_B^2}{n_B}$ (sempre SOMA as variâncias!).`
                 }
               },
               {
@@ -772,7 +771,7 @@
                     r`Logo $S_A^2/S_B^2 \sim F_{14,19}$, e $P(F_{14,19} \ge 2{,}5) \approx 0{,}032$.`
                   ],
                   pitfalls: r`Inverter os graus de liberdade ($F_{19,14}$) muda os quantis da tabela porque $F$ não é simétrica na ordem dos gl.`,
-                  shortcut: r`Média amostral $\bar{Y}$ é $5\times$ mais concentrada para $n=25$ ($\sqrt{25}=5$) do que para $n=1$.`
+                  shortcut: r`Razão $S_A^2 / S_B^2$ sob $\sigma_A^2 = \sigma_B^2$: segue $F_{(n_A-1,\; n_B-1)} = F_{(14, 19)}$ (atenção à ordem!).`
                 }
               },
               {
@@ -796,7 +795,7 @@
                     r`Já uma razão $S_A^2/S_B^2 \ge 2{,}5$ ocorreria só em $3{,}2\%$ dos casos se $\sigma_A^2 = \sigma_B^2$, apontando variabilidades diferentes.`
                   ],
                   pitfalls: r`Nunca diga "$3{,}2\%$ é a probabilidade de $H_0$ ser verdadeira".`,
-                  shortcut: r`Mesmo raciocínio da média: quanto maior $n$, menor a probabilidade de $\bar{Y}$ cair longe de $\mu$!`
+                  shortcut: r`$16{,}6\%$ é comum (não rejeita $\mu_A=\mu_B$); $3{,}2\% < 5\%$ já dá evidência contra variâncias iguais!`
                 }
               }
             ]
@@ -821,7 +820,7 @@
               body: r`<p>Um Intervalo de Confiança bilateral para a média tem a forma $\text{Estimativa Pontual} \pm \text{Margem de Erro}$:</p>
               $$\bar{Y} \pm z_{\alpha/2}\frac{\sigma}{\sqrt{n}} \quad (\sigma \text{ conhecido}) \qquad \text{ou} \qquad \bar{Y} \pm t_{n-1,\, 1-\alpha/2}\frac{S}{\sqrt{n}} \quad (\sigma \text{ desconhecido}).$$`,
               warning: r`O parâmetro $\mu$ é <strong>fixo</strong> (não tem probabilidade!). A confiança de $95\%$ refere-se à frequência com que o <em>método</em> gera intervalos que capturam $\mu$ em amostras repetidas.`,
-              shortcut: r`<strong>Normalidade + $\sigma$ desconhecido:</strong> para média, $t_{n-1}$; para variância de 1 grupo, $\frac{(n-1)S^2}{\sigma^2} \sim \chi^2_{n-1}$ (nunca $Z$ nem $t$!).`
+              shortcut: r`<strong>Interpretação frequentista do IC:</strong> $\mu$ é constante fixa! Nunca diga '95% de probabilidade de $\mu$ estar no intervalo'; diga '95% de confiança no método'.`
             },
             example: {
               title: 'Exemplo Guiado · IC para σ² com χ²_{n-1}',
@@ -853,7 +852,7 @@
                     r`$E = 1{,}96 \times 2 = 3{,}92$.`
                   ],
                   pitfalls: r`Esquecer de tirar a raiz quadrada de $n$ (dividir por $36$ em vez de $6$) daria $0{,}65$.`,
-                  shortcut: r`Para $\sigma^2$ de população Normal, o pivotal é sempre $\frac{(n-1)S^2}{\sigma^2} \sim \chi^2_{n-1}$ (nunca $n S^2$ quando $S^2$ usa $n-1$!).`
+                  shortcut: r`$EP = 12/\sqrt{36} = 2 \implies E = 1{,}96 \times 2 = 3{,}92$ em 3 segundos!`
                 }
               },
               {
@@ -878,7 +877,7 @@
                     r`Depois de substituir os números ($[21{,}5; 32{,}5]$), $\mu$ ou está dentro ou fora — dizemos que há $95\%$ de confiança no procedimento.`
                   ],
                   pitfalls: r`Dizer que "$95\%$ dos indivíduos estão no intervalo" confunde intervalo de confiança para a média com intervalo de predição/percentis da população.`,
-                  shortcut: r`No IC para $\sigma^2$, os limites usam $\chi^2_{n-1,\, 1-\alpha/2}$ embaixo do limite INFERIOR e $\chi^2_{n-1,\, \alpha/2}$ embaixo do limite SUPERIOR!`
+                  shortcut: r`Nunca diga 'probabilidade de $\mu$ estar no intervalo': após calcular $[21{,}5;\; 32{,}5]$, fale em $95\%$ de confiança no método!`
                 }
               }
             ]
@@ -895,7 +894,7 @@
               </ul>
               <p>Para garantir margem máxima $E$: $n = \left\lceil \left(\frac{z_{\alpha/2}\sigma}{E}\right)^2 \right\rceil$.</p>`,
               intuition: r`Use o simulador abaixo para ver na prática como dobrar a precisão (cortar $E$ pela metade) exige quadruplicar o tamanho amostral $n$!`,
-              shortcut: r`<strong>Normalidade + $\sigma$ desconhecido:</strong> para média, $t_{n-1}$; para variância de 1 grupo, $\frac{(n-1)S^2}{\sigma^2} \sim \chi^2_{n-1}$ (nunca $Z$ nem $t$!).`
+              shortcut: r`<strong>Regra da raiz de $n$ na amplitude:</strong> reduzir a margem de erro $E$ por um fator $c$ obriga multiplicar o tamanho amostral $n$ por $c^2$!`
             },
             visualizer: { type: 'ci' },
             example: {
@@ -924,11 +923,11 @@
                 explanation: {
                   idea: r`O erro padrão cai com $\sqrt{n}$, logo $n$ cresce com o quadrado do ganho de precisão.`,
                   steps: [
-                    r`<strong>Passo 1 (Identificar a razão):</strong> Sob a hipótese $H_0: \sigma_A^2 = \sigma_B^2$, as variâncias populacionais se cancelam em $\frac{S_A^2/\sigma_A^2}{S_B^2/\sigma_B^2} = \frac{S_A^2}{S_B^2}$.`,
-                    r`<strong>Passo 2 (Graus de liberdade):</strong> O numerador tem $n_A - 1 = 14$ gl e o denominador tem $n_B - 1 = 19$ gl, logo $\frac{S_A^2}{S_B^2} \sim F_{(14,\; 19)}$.`
+                    r`<strong>Passo 1 (Relação entre $E$ e $n$):</strong> A amplitude do IC é proporcional à margem $E = z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$.`,
+                    r`<strong>Passo 2 (Resolver para $E' = E/3$):</strong> Para reduzir $E$ a $1/3$, precisamos de $\frac{1}{\sqrt{n'}} = \frac{1}{3\sqrt{n}} \implies \sqrt{n'} = 3\sqrt{n} \implies n' = 9n$.`
                   ],
                   pitfalls: r`Responder $3$ esquece que $n$ está dentro da raiz quadrada.`,
-                  shortcut: r`Ordem dos graus de liberdade na $F$: $(\text{gl do numerador},\; \text{gl do denominador}) = (n_A-1,\; n_B-1)$!`
+                  shortcut: r`Amplitude $1/3 \implies$ multiplique $n$ por $3^2 = 9$ direto pela regra da raiz de $n$!`
                 }
               },
               {
@@ -953,7 +952,7 @@
                     r`Portanto o caso (c) produz o intervalo mais estreito: $170 \pm 2{,}47$.`
                   ],
                   pitfalls: r`Confundir "maior confiança ($95\%$)" com "menor amplitude (mais estreito)": aumentar confiança na verdade alarga o IC!`,
-                  shortcut: r`Em $\chi^2$ e $F$, um quantil pequeno demais ou grande demais na cauda indica incompatibilidade dos dados com $\sigma_A^2 = \sigma_B^2$ — nunca probabilidade da hipótese!`
+                  shortcut: r`Menor amplitude = MAIOR $n$ e MENOR confiança ($z$ menor) $\implies$ $(90\%, n=100)$ vence!`
                 }
               }
             ]
@@ -969,7 +968,7 @@
                   $$\text{IC}(\sigma^2; 1-\alpha) = \left[\frac{(n-1)S^2}{\chi^2_{n-1,\, 1-\alpha/2}};\quad \frac{(n-1)S^2}{\chi^2_{n-1,\, \alpha/2}}\right].$$</li>
               </ul>`,
               warning: r`No IC para $\sigma^2$, os quantis da $\chi^2$ vão <strong>invertidos</strong>: o MAIOR quantil fica no denominador do limite INFERIOR!`,
-              shortcut: r`<strong>Quando falta Normalidade mas $n$ é grande ($\ge 30$):</strong> TCL garante normalidade de $\bar{Y}$, e <strong>Slutsky</strong> autoriza trocar $\sigma$ por $S$ mantendo $Z \approx N(0,1)$!`
+              shortcut: r`<strong>IC para $p$ e $\sigma^2$:</strong> proporção ($n$ grande) usa $\hat{p} \pm z\sqrt{\hat{p}(1-\hat{p})/n}$ (ou $0{,}25/n$ conservador); variância divide $(n-1)s^2$ pelo quantil MAIOR à esquerda e pelo MENOR à direita!`
             },
             example: {
               title: 'Exemplo Guiado · Slutsky em Ação no IC Assintótico',
@@ -1001,7 +1000,7 @@
                     r`$\frac{100}{20{,}483} \le \sigma^2 \le \frac{100}{3{,}247} \implies [4{,}88;\; 30{,}80]$.`
                   ],
                   pitfalls: r`Colocar $3{,}247$ no limite inferior daria um intervalo impossível $[30{,}80;\; 4{,}88]$.`,
-                  shortcut: r`TCL garante convergência de $\frac{\bar{Y}-\mu}{\sigma/\sqrt{n}}$; <strong>Slutsky</strong> garante que trocar $\sigma$ por $S \stackrel{P}{\to} \sigma$ preserva o limite $N(0,1)$!`
+                  shortcut: r`No IC de $\sigma^2$, o limite INFERIOR divide $(n-1)s^2$ pelo quantil MAIOR ($\chi^2_{10,\, 0{,}975} = 20{,}483$): $100/20{,}483 \approx 4{,}88$.`
                 }
               },
               {
@@ -1028,7 +1027,7 @@
                     r`Margem $E = 1{,}645 \times 0{,}01833 \approx 0{,}030 \implies [0{,}670;\; 0{,}730]$.`
                   ],
                   pitfalls: r`Usar $0{,}5\cdot 0{,}5$ é o método <em>conservador</em>; usar $z=1{,}96$ seria para $95\%$ em vez de $90\%$.`,
-                  shortcut: r`Sem Normalidade e com $n$ pequeno ($n < 30$), nem $t_{n-1}$ nem $N(0,1)$ são exatos (só assintóticos para $n$ grande!).`
+                  shortcut: r`Com $n=625$ ($\sqrt{n}=25$) e $\hat{p}=0{,}7$: $EP = \sqrt{0{,}7\cdot 0{,}3}/25 \approx 0{,}0183$; multiplique por $1{,}645$!`
                 }
               }
             ]
@@ -1060,12 +1059,11 @@
                 explanation: {
                   idea: r`Como $n=400$ é grande (e $n/N = 400/50000 = 0{,}008 < 0{,}05$), usamos a aproximação Normal sem correção finita.`,
                   steps: [
-                    r`<strong>Passo 1 (Calcular $\bar{y}$):</strong> $\sum y_i = 10 + 12 + 14 + 16 + 18 = 70 \implies \bar{y} = \frac{70}{5} = 14$.`,
-                    r`<strong>Passo 2 (Desvios ao quadrado):</strong> $(10-14)^2 + (12-14)^2 + (14-14)^2 + (16-14)^2 + (18-14)^2 = 16 + 4 + 0 + 4 + 16 = 40$.`,
-                    r`<strong>Passo 3 (Dividir por $n-1 = 4$):</strong> $s^2 = \frac{40}{5-1} = \frac{40}{4} = 10$.`
+                    r`<strong>Passo 1 (Erro padrão):</strong> Com $n = 400$ e $s = 100$, o erro padrão é $EP = \frac{100}{\sqrt{400}} = \frac{100}{20} = 5$.`,
+                    r`<strong>Passo 2 (Margem e intervalo $99\%$):</strong> $E = 2{,}576 \times 5 = 12{,}88$, logo o IC $99\%$ é $[800 - 12{,}88;\; 800 + 12{,}88] = [787{,}12;\; 812{,}88]$.`
                   ],
                   pitfalls: r`Esquecer de dividir $s=100$ por $\sqrt{400}=20$ alargaria o intervalo em 20 vezes.`,
-                  shortcut: r`Sequência em PA com passo $d=2$ e $n=5$ ($10,12,14,16,18$): desvios são $\pm 4, \pm 2, 0 \implies$ soma dos quadrados $= 2(16+4) = 40$, dividido por $4$ dá $10$!`
+                  shortcut: r`$n=400 \implies \sqrt{n}=20 \implies EP = 100/20 = 5$; com $99\%$ ($z=2{,}576$), $E = 12{,}88$!`
                 }
               },
               {
@@ -1087,11 +1085,11 @@
                 explanation: {
                   idea: r`Isolamos $n$ na fórmula da margem de erro $E = z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$.`,
                   steps: [
-                    r`<strong>Passo 1 (Numerador $(n-1)s^2$):</strong> $(5 - 1) \times 10 = 40$.`,
-                    r`<strong>Passo 2 (Inverter na $\chi^2_4$):</strong> Limite inferior = $\frac{40}{\chi^2_{4,\, 0{,}975}} = \frac{40}{11{,}14} \approx 3{,}59$; Limite superior = $\frac{40}{\chi^2_{4,\, 0{,}025}} = \frac{40}{0{,}484} \approx 82{,}64$.`
+                    r`<strong>Passo 1 (Isolar $\sqrt{n}$):</strong> De $E = z_{0{,}025}\frac{\sigma}{\sqrt{n}}$, temos $\sqrt{n} = \frac{1{,}96 \cdot 100}{7{,}84} = \frac{196}{7{,}84} = 25$.`,
+                    r`<strong>Passo 2 (Elevar ao quadrado):</strong> $n = 25^2 = 625$ válvulas.`
                   ],
                   pitfalls: r`Parar em $\sqrt{n} = 25$ sem elevar ao quadrado é o erro mais comum.`,
-                  shortcut: r`O quantil MAIOR ($11{,}14$) vai sempre no denominador da ESQUERDA (dá o menor número!), e o quantil MENOR ($0{,}484$) vai na DIREITA!`
+                  shortcut: r`$\sqrt{n} = \frac{1{,}96\cdot 100}{7{,}84} = 25 \implies n = 625$!`
                 }
               },
               {
@@ -1112,12 +1110,11 @@
                 explanation: {
                   idea: r`A pivotal $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$ gera um intervalo assimétrico por causa da assimetria da Qui-quadrado.`,
                   steps: [
-                    r`<strong>Passo 1 (IC para $\sigma$):</strong> Como $x \mapsto \sqrt{x}$ é estritamente crescente para $x > 0$, aplicamos raiz quadrada nos dois extremos do IC de $\sigma^2$.`,
-                    r`<strong>Passo 2 (Contas):</strong> $\sqrt{3{,}59} \approx 1{,}89$ e $\sqrt{82{,}64} \approx 9{,}09$.`,
-                    r`<strong>Passo 3 (Simetria):</strong> Note que $\hat{\sigma} = \sqrt{10} \approx 3{,}16$ NÃO é o ponto médio de $[1{,}89;\; 9{,}09]$, pois a $\chi^2_4$ é assimétrica à direita.`
+                    r`<strong>Passo 1 (Numerador $(n-1)s^2$):</strong> Com $n - 1 = 24$ e $s^2 = 16.000$, temos $(n-1)s^2 = 24 \times 16.000 = 384.000$.`,
+                    r`<strong>Passo 2 (Dividir pelos quantis $\chi^2_{24}$):</strong> Limite inferior $= \frac{384.000}{39{,}364} \approx 9.755{,}1$ e limite superior $= \frac{384.000}{12{,}401} \approx 30.965{,}2$.`
                   ],
                   pitfalls: r`Não usar $n=25$ no numerador em vez de $n-1=24$, nem trocar a ordem dos quantis.`,
-                  shortcut: r`IC para desvio padrão $\sigma$ = raiz quadrada direta dos extremos do IC de $\sigma^2$ (nunca some $\pm$ simétrico!).`
+                  shortcut: r`Calcule $(n-1)s^2 = 24\cdot 16000 = 384000$ e divida pelo quantil maior à esquerda e pelo menor à direita.`
                 }
               }
             ]
@@ -1145,7 +1142,7 @@
                   $$\text{EQM}(\hat{\theta}) = E\big[(\hat{\theta} - \theta)^2\big] = \text{Var}(\hat{\theta}) + [B(\hat{\theta})]^2.$$</li>
               </ul>`,
               intuition: r`Um estimador com um pequeno viés pode ter variância tão menor que acaba tendo <strong>menor EQM</strong> que um estimador não-viciado!`,
-              shortcut: r`<strong>Quando falta Normalidade mas $n$ é grande ($\ge 30$):</strong> TCL garante normalidade de $\bar{Y}$, e <strong>Slutsky</strong> autoriza trocar $\sigma$ por $S$ mantendo $Z \approx N(0,1)$!`
+              shortcut: r`<strong>Atalho do EQM:</strong> $\text{EQM}(\hat{\theta}) = \text{Var}(\hat{\theta}) + [\text{Viés}(\hat{\theta})]^2$. Se o estimador é não-viciado, $\text{EQM} = \text{Var}$ direto!`
             },
             example: {
               title: 'Exemplo Guiado · Condição de não-viesamento em soma ponderada',
@@ -1175,7 +1172,7 @@
                     r`Igualando a $\mu$, obtemos $\sum_{i=1}^n a_i = 1$ (note que $a_i = 1/n$ é apenas o caso particular de variância mínima!).`
                   ],
                   pitfalls: r`Achar que só a média aritmética ($a_i = 1/n$) é não-viciada: qualquer combinação convexa/afim com soma $1$ é não-viciada.`,
-                  shortcut: r`Verifique $E[\hat{\theta}] = \theta$: na combinação $\sum c_i Y_i$ para média $\mu$, basta checar se $\sum c_i = 1$!`
+                  shortcut: r`Para $T = \sum a_i Y_i$ ser não-viciado para $\mu$, a soma dos pesos precisa fechar $1$: $\sum a_i = 1$!`
                 }
               },
               {
@@ -1201,7 +1198,7 @@
                     r`Perto de $p=0$ ou $p=1$, o viés de $T_2$ cresce e $T_1$ passa a ter menor EQM.`
                   ],
                   pitfalls: r`Acreditar no mito de que "estimador não-viciado sempre tem menor EQM".`,
-                  shortcut: r`Decomposição fundamental: $\text{EQM}(\hat{\theta}) = \text{Var}(\hat{\theta}) + \big[\text{Viés}(\hat{\theta})\big]^2$!`
+                  shortcut: r`Em $p = 1/2$, o viés de $(Y+1)/(n+2)$ é ZERO (pois $E[T_2] = \frac{np+1}{n+2} = 1/2$) e sua variância $\frac{np(1-p)}{(n+2)^2}$ é menor que a de $Y/n$!`
                 }
               }
             ]
@@ -1214,7 +1211,7 @@
               body: r`<p>Um estimador $\hat{\theta}_n$ é <strong>consistente em média quadrática (MQ)</strong> se $\lim_{n\to\infty}\text{EQM}(\hat{\theta}_n) = 0$ (ou seja, $\text{Var}(\hat{\theta}_n) \to 0$ e $B(\hat{\theta}_n) \to 0$).</p>
               <p>Pela desigualdade de Markov aplicada a $(\hat{\theta}_n - \theta)^2$, <strong>Consistência MQ $\implies$ Consistência em Probabilidade ($\hat{\theta}_n \stackrel{P}{\to} \theta$)</strong>!</p>`,
               warning: r`Não-viesamento (propriedade para $n$ fixo) e consistência (propriedade quando $n \to \infty$) são conceitos independentes: um estimador pode ser não-viciado e NÃO consistente!`,
-              shortcut: r`<strong>Consistência em Média Quadrática em 1 olho:</strong> cheque duas coisas quando $n \to \infty$: (1) $\text{Viés} \to 0$ e (2) $\text{Var} \to 0$. Se uma delas falhar (ex: $(Y_1+Y_2)/2$), NÃO é consistente!`
+              shortcut: r`<strong>Consistência em MQ em 1 olho:</strong> cheque se $\text{Viés} \to 0$ e $\text{Var} \to 0$ quando $n \to \infty$ (estimador que usa só $Y_1, Y_2$ tem variância constante $\neq 0 \implies$ inconsistente!).`
             },
             example: {
               title: 'Exemplo Guiado · p̂ na Bernoulli',
@@ -1240,12 +1237,11 @@
                 explanation: {
                   idea: r`Como $\text{EQM} = \text{Var} + \text{Viés}^2$ é soma de dois termos não-negativos, ela vai a zero sse ambos vão a zero.`,
                   steps: [
-                    r`<strong>Passo 1 (Viés):</strong> $E[(Y_1+Y_2)/2] = \frac{\mu + \mu}{2} = \mu \implies \text{Viés} = 0$ (é não-viciado!).`,
-                    r`<strong>Passo 2 (Variância):</strong> $\text{Var}\left(\frac{Y_1+Y_2}{2}\right) = \frac{1}{4}(\sigma^2 + \sigma^2) = \frac{\sigma^2}{2}$.`,
-                    r`<strong>Passo 3 (Limite $n \to \infty$):</strong> Como $\frac{\sigma^2}{2}$ não depende de $n$, $\lim_{n\to\infty}\text{EQM} = \frac{\sigma^2}{2} \neq 0 \implies$ NÃO é consistente!`
+                    r`<strong>Passo 1 (Decompor o EQM):</strong> Por definição, $\text{EQM}(\hat{\theta}_n) = \text{Var}(\hat{\theta}_n) + [B(\hat{\theta}_n)]^2$, soma de dois termos não-negativos.`,
+                    r`<strong>Passo 2 (Condição para tender a zero):</strong> Logo $\lim_{n\to\infty}\text{EQM}(\hat{\theta}_n) = 0 \iff \lim_{n\to\infty}\text{Var}(\hat{\theta}_n) = 0 \text{ e } \lim_{n\to\infty}B(\hat{\theta}_n) = 0$.`
                   ],
                   pitfalls: r`Exigir viés zero para todo $n$ finito é desnecessário — basta que o viés tenda a zero assintoticamente.`,
-                  shortcut: r`Estimador que ignora o resto da amostra (usa só $Y_1, Y_2$) tem variância constante $\neq 0$, logo NUNCA é consistente!`
+                  shortcut: r`Consistência em média quadrática ($\text{EQM} \to 0$) $\iff$ $\text{Var} \to 0$ e $\text{Viés} \to 0$ simultaneamente!`
                 }
               },
               {
@@ -1270,7 +1266,7 @@
                     r`$\text{Var}(\tilde{\mu}_n) = \frac{\sigma^2 + \sigma^2}{4} = \frac{\sigma^2}{2}$, que é constante e não tende a $0$ quando $n \to \infty$.`
                   ],
                   pitfalls: r`Achar que "não-viciado implica consistente" falha justamente porque o viés pode ser zero enquanto a variância não cai com $n$.`,
-                  shortcut: r`Cheque ambos: se $\text{Viés} \to 0$ e $\text{Var} \to 0$ (ex: $\hat{\sigma}_1^2$ com divisor $n$), é consistente mesmo sendo viciado em amostra finita!`
+                  shortcut: r`Ignorou os dados novos ($n$)? Então $\text{Var}((Y_1+Y_2)/2) = \sigma^2/2$ fica constante $\neq 0 \implies$ inconsistente!`
                 }
               }
             ]
@@ -1283,7 +1279,7 @@
               body: r`<p>No <strong>Método dos Momentos (MM)</strong>, igualamos os momentos teóricos $\mu_k(\theta) = E[Y^k]$ aos momentos amostrais $m_k = \frac{1}{n}\sum_{i=1}^n Y_i^k$ e isolamos $\theta$.</p>
               <p>Se $E[Y] = 0$ (como na $U(-\theta,\theta)$), o 1º momento não contém $\theta$: passamos imediatamente para o <strong>2º momento</strong> $E[Y^2] = \frac{1}{n}\sum_{i=1}^n Y_i^2$!</p>`,
               intuition: r`O número de equações de momentos que montamos é igual ao número de parâmetros desconhecidos que queremos estimar.`,
-              shortcut: r`<strong>Consistência em Média Quadrática em 1 olho:</strong> cheque duas coisas quando $n \to \infty$: (1) $\text{Viés} \to 0$ e (2) $\text{Var} \to 0$. Se uma delas falhar (ex: $(Y_1+Y_2)/2$), NÃO é consistente!`
+              shortcut: r`<strong>Método dos Momentos em 2 linhas:</strong> iguale $E[Y] = \bar{Y}$ (para 1 parâmetro) e isole $\theta$; se $E[Y] = k/\theta$, então $\hat{\theta}_{MM} = k/\bar{Y}$!`
             },
             example: {
               title: 'Exemplo Guiado · U(-θ, θ) pelo 2º momento',
@@ -1309,11 +1305,11 @@
                 explanation: {
                   idea: r`Como há apenas 1 parâmetro ($\theta$), igualamos o 1º momento populacional ao 1º momento amostral.`,
                   steps: [
-                    r`<strong>Passo 1 (1º Momento populacional):</strong> Para $U(0, \theta)$, $E[Y] = \frac{0 + \theta}{2} = \frac{\theta}{2}$.`,
-                    r`<strong>Passo 2 (Igualar ao 1º momento amostral):</strong> $\frac{\theta}{2} = \bar{Y} \implies \tilde{\theta}_{\text{MM}} = 2\bar{Y}$.`
+                    r`<strong>Passo 1 (1º Momento populacional):</strong> Na $\text{Exp}(\theta)$ (parametrização por taxa), a média teórica é $E[Y] = \frac{1}{\theta}$.`,
+                    r`<strong>Passo 2 (Igualar ao momento amostral):</strong> Fazendo $\frac{1}{\theta} = \bar{Y}$ e isolando $\theta$, obtemos $\hat{\theta}_{MM} = \frac{1}{\bar{Y}}$.`
                   ],
                   pitfalls: r`Cuidado para não escrever $\hat{\theta}_{MM} = \bar{Y}$, que seria o estimador da <em>média</em> $1/\theta$, não da taxa $\theta$.`,
-                  shortcut: r`Na $U(0, \theta)$, a média populacional é metade de $\theta$, então o Método dos Momentos simplesmente dobra $\bar{Y}$!`
+                  shortcut: r`Na $\text{Exp}(\theta)$, $E[Y] = 1/\theta \implies$ Método dos Momentos dá $\hat{\theta}_{MM} = 1/\bar{Y}$ em 1 linha!`
                 }
               },
               {
@@ -1338,7 +1334,7 @@
                     r`Igualando $\frac{2}{\theta} = \bar{Y} \implies \hat{\theta}_{MM} = \frac{2}{\bar{Y}}$.`
                   ],
                   pitfalls: r`Confundir com $\text{Exp}(\theta)$ daria $1/\bar{Y}$ em vez de $2/\bar{Y}$.`,
-                  shortcut: r`Na Exponencial $f(y)=\theta e^{-\theta y}$, $E[Y] = 1/\theta \implies$ Método dos Momentos dá $1/\bar{Y}$; se a parametrização fosse $\frac{1}{\beta}e^{-y/\beta}$, daria $\bar{Y}$!`
+                  shortcut: r`Na $\text{Gama}(2, \theta)$, $E[Y] = 2/\theta \implies$ iguale $2/\theta = \bar{Y} \implies \hat{\theta}_{MM} = 2/\bar{Y}$!`
                 }
               }
             ]
@@ -1374,7 +1370,7 @@
                     r`$E[\hat{\sigma}_1^2] = \frac{n-1}{n}\sigma^2 \implies B(\hat{\sigma}_1^2) = -\frac{\sigma^2}{n}$.`
                   ],
                   pitfalls: r`Apesar de $\hat{\sigma}_1^2$ ser viciado em amostras finitas, seu viés $-\sigma^2/n \to 0$, logo ele é assintoticamente não-viciado.`,
-                  shortcut: r`Para combinações lineares $\sum a_i Y_i$, $\text{Var}$ soma os $a_i^2\sigma^2$; os pesos iguais minimizam a soma dos quadrados!`
+                  shortcut: r`Como $E[\chi^2_{n-1}] = n-1$, $\hat{\sigma}_2^2$ (divisor $n-1$) é não-viciado e $\hat{\sigma}_1^2 = \frac{n-1}{n}\hat{\sigma}_2^2$ tem média $\frac{n-1}{n}\sigma^2$!`
                 }
               },
               {
@@ -1399,7 +1395,7 @@
                     r`Como $(2n-1)(n-1) = 2n^2 - 3n + 1 < 2n^2$ para todo $n \ge 2$, temos $\text{EQM}(\hat{\sigma}_1^2) < \text{EQM}(\hat{\sigma}_2^2)$.`
                   ],
                   pitfalls: r`O divisor $n-1$ remove o viés, mas não minimiza o EQM — na verdade, o divisor $n+1$ minimizaria ainda mais o EQM na Normal!`,
-                  shortcut: r`A média amostral $\bar{Y}$ é o Estimador Linear Não-Viciado de Variância Mínima (BLUE) para $\mu$!`
+                  shortcut: r`$\hat{\sigma}_1^2$ (divisor $n$) tem viés pequeno $-\sigma^2/n$, mas variância menor o suficiente para bater $\hat{\sigma}_2^2$ no EQM!`
                 }
               },
               {
@@ -1423,7 +1419,7 @@
                     r`Logo ambos são consistentes em MQ e, por consequência, consistentes em probabilidade.`
                   ],
                   pitfalls: r`Não existe diferença assintótica de consistência entre $1/n$ e $1/(n-1)$ porque $n/(n-1) \to 1$.`,
-                  shortcut: r`Consistência exige $\text{EQM} \to 0$: qualquer combinação que não divida tudo por $n$ (deixando variância constante) falha!`
+                  shortcut: r`Ambos têm $\text{EQM} = O(1/n) \to 0$, logo ambos são consistentes em média quadrática e em probabilidade!`
                 }
               }
             ]
@@ -1456,7 +1452,7 @@
                     r`Como $0 < 1 - \varepsilon/\theta < 1$, essa potência vai exponencialmente para $0$ quando $n \to \infty$.`
                   ],
                   pitfalls: r`Achar que $E[Y_{(n)}] = \frac{n}{n+1}\theta \neq \theta$ impede consistência é falso, pois o viés $-\frac{\theta}{n+1} \to 0$.`,
-                  shortcut: r`Para $U(0, \theta)$, $Y_{(n)} \le \theta$ sempre — logo $\theta$ precisa ser maior ou igual ao máximo observado!`
+                  shortcut: r`Na $U(0, \theta)$, $Y_{(n)} \le \theta$ sempre; então $P(|\theta - Y_{(n)}| > \varepsilon) = P(Y_{(n)} < \theta - \varepsilon) = (1 - \varepsilon/\theta)^n \to 0$!`
                 }
               },
               {
@@ -1482,7 +1478,7 @@
                     r`<strong>Passo 3 (EQM de $2\bar{Y}$):</strong> Como $E[2\bar{Y}] = \theta$ (não-viciado), $\text{EQM}(2\bar{Y}) = \text{Var}(2\bar{Y}) = 2^2\cdot\frac{\theta^2}{12n} = \frac{4\theta^2}{12n} = \frac{\theta^2}{3n}$.`
                   ],
                   pitfalls: r`Esquecer que o $2$ sai ao quadrado na variância ($2^2 = 4$) daria $\theta^2/(12n)$ em vez de $\theta^2/(3n)$.`,
-                  shortcut: r`Fator $2$ fora da variância vira $4$: $\frac{4}{12n} = \frac{1}{3n}$!`
+                  shortcut: r`$E[Y] = \theta/2 \implies \hat{\theta}_{MM} = 2\bar{Y}$; como é não-viciado, $\text{EQM} = 4\text{Var}(\bar{Y}) = 4\cdot\frac{\theta^2}{12n} = \frac{\theta^2}{3n}$!`
                 }
               },
               {
@@ -1507,7 +1503,7 @@
                     r`Além disso, se a amostra for $\{0{,}1,\; 0{,}1,\; 0{,}9\}$, $2\bar{Y} = 0{,}73 < 0{,}9$, uma estimativa absurda para $\theta$!`
                   ],
                   pitfalls: r`Preferir $2\bar{Y}$ apenas porque "não tem viés" ignora tanto o EQM muito pior quanto a incoerência amostral.`,
-                  shortcut: r`Em suportes dependentes de $\theta$ (como $[0,\theta]$), estatísticas de ordem ($Y_{(n)}$) convergem na taxa $O(1/n^2)$, humilhando a média $O(1/n)$!`
+                  shortcut: r`Em suportes que dependem de $\theta$, o máximo $Y_{(n)}$ tem erro $O(1/n^2)$ — muito mais preciso que $2\bar{Y}$ ($O(1/n)$)!`
                 }
               }
             ]
@@ -1537,7 +1533,7 @@
                 <li>Verifique que $\ell''(\hat{\theta}) < 0$ (ponto de máximo).</li>
               </ol>`,
               intuition: r`Transformar o produto $\prod$ em soma $\sum$ com o logaritmo não muda onde está o máximo (porque $\ln$ é estritamente crescente) e torna a derivada trivial!`,
-              shortcut: r`<strong>Atalho da log-verossimilhança:</strong> em $L(\theta) = \prod f(y_i;\theta)$, toda constante multiplicativa que não contém $\theta$ (como $\prod \frac{1}{y_i!}$) vira constante aditiva em $\ell(\theta)$ e some na derivada!`
+              shortcut: r`<strong>Atalho da log-verossimilhança:</strong> em $L(\theta) = \prod f(y_i;\theta)$, transforme produto em soma com $\ln$, jogue fora termos sem $\theta$ ao derivar e iguale $\ell'(\theta) = 0$.`
             },
             example: {
               title: 'Exemplo Guiado · EMV da Poisson(λ)',
@@ -1567,7 +1563,7 @@
                     r`$\ell(\theta) = \ln L(\theta) = n\ln\theta - \theta \sum_{i=1}^n y_i$.`
                   ],
                   pitfalls: r`Esquecer o fator $n$ na frente de $\ln\theta$ resultaria em $\hat{\theta} = 1/\sum y_i$ em vez de $1/\bar{Y}$.`,
-                  shortcut: r`Produto de $n$ cópias de $\theta e^{-\theta y_i}$: $\theta$ vira $\theta^n \xrightarrow{\ln} n\ln\theta$, e $e^{-\theta y_i}$ vira $e^{-\theta \sum y_i} \xrightarrow{\ln} -\theta\sum y_i$!`
+                  shortcut: r`Log-verossimilhança da $\text{Exp}(\theta)$: $\prod \theta e^{-\theta y_i} = \theta^n e^{-\theta\sum y_i} \xrightarrow{\ln} n\ln\theta - \theta\sum y_i$!`
                 }
               },
               {
@@ -1592,7 +1588,7 @@
                     r`Isso concorda com a Desigualdade de Jensen: $E[g(X)] > g(E[X])$ para $g(x)=1/x$ estritamente convexa.`
                   ],
                   pitfalls: r`Achar que "EMV é sempre não-viciado" é falso (outro exemplo famoso é $\hat{\sigma}_1^2$ na Normal!).`,
-                  shortcut: r`Por Jensen, para funções estritamente convexas ($1/x$ em $x>0$), $E[g(\bar{Y})] > g(E[\bar{Y}])$, logo $\hat{\theta}=1/\bar{Y}$ superestima $\theta$!`
+                  shortcut: r`Invariância vale para o EMV, NÃO para o não-viesamento: por Jensen ($1/x$ é convexa), $E[1/\bar{Y}] > 1/E[\bar{Y}] = \theta$!`
                 }
               }
             ]
@@ -1608,7 +1604,7 @@
                 <li><strong>Gama($\alpha,\beta$)</strong>: para $\beta$ (com $\alpha$ conhecido), sai fechado $\hat{\beta} = \alpha/\bar{Y}$; já para $\alpha$ (com $\beta$ conhecido), a derivada envolve a função digama $\psi(\alpha) = \Gamma'(\alpha)/\Gamma(\alpha)$, sem forma fechada!</li>
               </ul>`,
               intuition: r`Qualquer termo de $L(\theta)$ que dependa apenas dos dados $y_i$ (como $\prod 1/y_i$) vira uma constante aditiva em $\ell(\theta)$ e some na hora de derivar em $\theta$.`,
-              shortcut: r`<strong>Invariância na Log-Normal:</strong> os EMVs da Log-Normal($\mu,\sigma^2$) são idênticos aos da Normal, trocando cada $Y_i$ por $\ln Y_i$ (e usando divisor $n$, não $n-1$!).`
+              shortcut: r`<strong>EMV na Log-Normal vs Gama:</strong> na Log-Normal, troque $Y_i$ por $\ln Y_i$ nas fórmulas da Normal! Na Gama($\alpha,\beta$), $\hat{\beta} = \alpha/\bar{Y}$ sai fechado, mas $\hat{\alpha}$ exige método numérico.`
             },
             example: {
               title: 'Exemplo Guiado · Normal N(μ, σ²): Por que o EMV divide por n?',
@@ -1639,7 +1635,7 @@
                     r`Maximizando exatamente como na Normal com $w_i = \ln y_i$: $\hat{\mu} = \overline{\ln Y}$ e $\hat{\sigma}^2 = \frac{1}{n}\sum(\ln Y_i - \hat{\mu})^2$.`
                   ],
                   pitfalls: r`Trocar $\overline{\ln Y}$ por $\ln \bar{Y}$ (são diferentes pela Desigualdade de Jensen!) ou usar divisor $n-1$ em vez de $n$ no EMV.`,
-                  shortcut: r`Log-Normal é literalmente a Normal aplicada aos logaritmos $\ln Y_i$: troque $Y_i$ por $\ln Y_i$ e divida por $n$!`
+                  shortcut: r`Log-Normal($\mu, \sigma^2$): aplique exatamente as fórmulas da Normal aos logaritmos $\ln Y_i$!`
                 }
               },
               {
@@ -1664,7 +1660,7 @@
                     r`$\frac{\partial \ell}{\partial \alpha} = n\ln\beta - n\psi(\alpha) + \sum \ln y_i = 0 \implies \psi(\alpha) = \ln\beta + \overline{\ln Y}$ (exige método numérico).`
                   ],
                   pitfalls: r`Assumir que $\hat{\alpha} = \beta\bar{Y}$ (que é o estimador pelo Método dos Momentos, não o EMV!).`,
-                  shortcut: r`Na Gama($\alpha,\beta$), $\beta$ está em $n\alpha\ln\beta - \beta\sum y_i$ (fácil!), mas $\alpha$ está preso dentro de $\ln\Gamma(\alpha)$ (sem forma fechada!).`
+                  shortcut: r`Na $\text{Gama}(\alpha,\beta)$: derivar em $\beta$ dá $\hat{\beta} = \alpha/\bar{Y}$ fechado; derivar em $\alpha$ cai na função digama $\psi(\alpha)$ (numérico)!`
                 }
               }
             ]
@@ -1678,7 +1674,7 @@
               $$L(\theta; \mathbf{y}) = g\big(T(\mathbf{y}), \theta\big) \cdot h(\mathbf{y}),$$
               <p>onde $h(\mathbf{y})$ não depende de $\theta$.</p>`,
               warning: r`Quando o <strong>suporte de $X$ depende de $\theta$</strong> (casos não-regulares como $U(-\theta,\theta)$ ou $U(\theta-1,\theta+1)$), NÃO derive $\ell(\theta)$! Escreva $L(\theta)$ usando funções indicadoras e analise a monotonicidade nos extremos da amostra ($X_{(1)}, X_{(n)}$).`,
-              shortcut: r`<strong>Detector de caso não-regular:</strong> $\theta$ aparece nos limites do suporte (ex: $0 \le x \le \theta$ ou $-\theta \le x \le \theta$)? <strong>PROIBIDO derivar $\ell(\theta)=0$!</strong> Escreva $L(\theta)$ com indicadora e ache o extremo por monotonicidade.`
+              shortcut: r`<strong>Detector de caso não-regular:</strong> $\theta$ aparece nos limites do suporte (ex: $[0,\theta]$ ou $[-\theta,\theta]$)? NÃO derive! O EMV está na fronteira ($\max Y_i$ ou $\max |Y_i|$).`
             },
             example: {
               title: 'Exemplo Guiado · Suporte [0, θ] na U(0, θ)',
@@ -1709,7 +1705,7 @@
                     r`<strong>Passo 3:</strong> Como $h(\mathbf{y}) = 1$ não depende de $p$, $T(\mathbf{Y}) = \sum Y_i$ é suficiente para $p$.`
                   ],
                   pitfalls: r`Guardar o vetor inteiro $(Y_1,\dots,Y_n)$ também é suficiente, mas não traz redução alguma; a soma $T$ resume toda a informação.`,
-                  shortcut: r`Na família exponencial, o que multiplica a função de $\theta$ no expoente (ou base $p^{\sum y_i}$) é sempre a estatística suficiente!`
+                  shortcut: r`Na $\text{Ber}(p)$, $L(p;\mathbf{y}) = p^{\sum y_i}(1-p)^{n - \sum y_i}$ já está fatorada: tudo de $\mathbf{y}$ entra só via $T = \sum Y_i$!`
                 }
               },
               {
@@ -1736,7 +1732,7 @@
                     r`(3) $\theta-1 \le X_{(1)}$ e $X_{(n)} \le \theta+1 \iff X_{(n)}-1 \le \theta \le X_{(1)}+1$, onde $L(\theta) = 2^{-n}$ é constante (infinitos EMVs!).`
                   ],
                   pitfalls: r`Em (2), usar $X_{(n)}$ ignora valores negativos grandes em módulo (como $-10$), que violariam $[-\theta,\theta]$.`,
-                  shortcut: r`Suporte fixo $[0,1] \to$ derive $\ell'(\theta)=0$. Suporte $[-\theta,\theta] \to \theta \ge \max|X_i|$. Suporte $[\theta-1,\theta+1] \to$ verossimilhança plana (infinitos EMVs)!`
+                  shortcut: r`Suporte fixo $[0,1] \to$ derive $\ell'(\theta)=0$. Suporte $[-\theta,\theta] \to \max|X_i|$. Suporte $[\theta-1, \theta+1] \to$ qualquer $\theta \in [X_{(n)}-1,\; X_{(1)}+1]$!`
                 }
               }
             ]
@@ -1772,7 +1768,7 @@
                     r`Como $h(\mathbf{y}) = 2^n \prod y_i$ não contém $\theta$ e o fator restante depende dos dados só por $T = \sum Y_i^2$, $T$ é suficiente.`
                   ],
                   pitfalls: r`O fator $\prod y_i$ não atrapalha a suficiência porque ele não multiplica $\theta$ (fica separado em $h(\mathbf{y})$).`,
-                  shortcut: r`Fatoração de Neyman: jogue tudo que só tem $y_i$ ($2^n \prod y_i$) para $h(\mathbf{y})$ e veja qual função dos dados ficou colada em $\theta$ ($\sum Y_i^2$)!`
+                  shortcut: r`Na Rayleigh, jogue $2^n \prod y_i$ para $h(\mathbf{y})$: sobra $\theta^n e^{-\theta\sum y_i^2} \implies T = \sum Y_i^2$ suficiente!`
                 }
               },
               {
@@ -1797,7 +1793,7 @@
                     r`Segunda derivada: $\ell''(\theta) = -\frac{n}{\theta^2} < 0$, confirmando máximo global.`
                   ],
                   pitfalls: r`Não confunda o expoente $y^2$ com $\bar{Y}$ (média simples) nem carregue o $2$ da constante para dentro de $\hat{\theta}$.`,
-                  shortcut: r`$\ell(\theta)$ tem $n\ln\theta - \theta T$: derivando dá $n/\theta - T = 0 \implies \hat{\theta} = n/T$!`
+                  shortcut: r`$\ell(\theta)$ tem $n\ln\theta - \theta T$: derivando dá $n/\theta - T = 0 \implies \hat{\theta} = n/\sum Y_i^2$!`
                 }
               },
               {
@@ -1822,7 +1818,7 @@
                     r`Para $n$ finito, pela Desigualdade de Jensen ($1/x$ convexa), $E[\hat{\theta}] = \frac{n}{n-1}\theta > \theta$ (viciado, mas assintoticamente não-viciado).`
                   ],
                   pitfalls: r`Lembrar que EMV garante ótimas propriedades assintóticas, mas não garante não-viesamento em amostra finita.`,
-                  shortcut: r`Invariância do EMV: quer o EMV de $g(\theta) = \theta^{-1/2}$? Apenas substitua $\theta$ por $\hat{\theta}$ direto!`
+                  shortcut: r`Como $Y_i^2 \sim \text{Exp}(\theta)$, $\hat{\theta} = 1/\bar{W}$ é consistente, assintoticamente Normal e eficiente, mas viciado em $n$ finito!`
                 }
               }
             ]
@@ -1848,7 +1844,7 @@
               $$I(\theta) = E\left[\left(\frac{\partial \ln f(Y;\theta)}{\partial \theta}\right)^2\right] = -E\left[\frac{\partial^2 \ln f(Y;\theta)}{\partial \theta^2}\right], \qquad I_n(\theta) = n I(\theta).$$
               <p>O <strong>Limite Inferior de Cramér-Rao (LICR)</strong> garante que nenhum estimador não-viciado $\tilde{\theta}$ pode ter variância menor que $\frac{1}{n I(\theta)}$.</p>`,
               intuition: r`Use o visualizador abaixo: quanto maior $n$, mais "pontuda" (curva) fica a log-verossimilhança, maior é $I_n(\theta)$ e menor é a variância do EMV!`,
-              shortcut: r`<strong>Detector de caso não-regular:</strong> $\theta$ aparece nos limites do suporte (ex: $0 \le x \le \theta$ ou $-\theta \le x \le \theta$)? <strong>PROIBIDO derivar $\ell(\theta)=0$!</strong> Escreva $L(\theta)$ com indicadora e ache o extremo por monotonicidade.`
+              shortcut: r`<strong>Informação de Fisher e LICR:</strong> na família exponencial, use $I(\theta) = -E[\ell_1''(\theta)]$; com $n$ obs., $\text{LICR} = \frac{1}{n I(\theta)}$.`
             },
             visualizer: { type: 'likelihood' },
             example: {
@@ -1879,7 +1875,7 @@
                     r`Como $\text{Var}(\hat{\theta}) \ge \frac{1}{nI(\theta)}$ para todo estimador não-viciado, quem atinge a igualdade possui a menor variância possível.`
                   ],
                   pitfalls: r`Não confunda eficiência (menor variância possível) com não-viesamento (qualquer estimador não-viciado pode ter variância maior que o LICR).`,
-                  shortcut: r`Para Poisson($\lambda$), $I(\lambda) = 1/\lambda$ (pois $\ell_1'' = -y/\lambda^2$ e $E[Y] = \lambda \implies \lambda/\lambda^2 = 1/\lambda$)!`
+                  shortcut: r`Atingiu o LICR $\frac{1}{n I(\theta)}$ sendo não-viciado? É automaticamente o estimador não-viciado de variância uniformemente mínima (ENVVM)!`
                 }
               },
               {
@@ -1900,13 +1896,11 @@
                 explanation: {
                   idea: r`Mesmo sem média ou variância finita na população, a densidade da Cauchy é suave em $\theta$ e tem Informação de Fisher finita.`,
                   steps: [
-                    r`<strong>Passo 1 (Informação de Fisher de 1 obs. na $\text{Geo}(p)$):</strong> Para $P(Y=y) = p(1-p)^{y-1}$, $\ell_1(p) = \ln p + (y-1)\ln(1-p)$.`,
-                    r`<strong>Passo 2 (Derivada segunda):</strong> $\ell_1'(p) = \frac{1}{p} - \frac{y-1}{1-p} \implies \ell_1''(p) = -\frac{1}{p^2} - \frac{y-1}{(1-p)^2}$.`,
-                    r`<strong>Passo 3 (Tirar $-E[\ell_1'']$ usando $E[Y] = 1/p \implies E[Y-1] = \frac{1-p}{p}$):</strong> $I(p) = \frac{1}{p^2} + \frac{(1-p)/p}{(1-p)^2} = \frac{1}{p^2} + \frac{1}{p(1-p)} = \frac{1}{p^2(1-p)}$.`,
-                    r`<strong>Passo 4 (Variância assintótica de $\hat{p}$):</strong> $\frac{1}{n I(p)} = \frac{p^2(1-p)}{n}$.`
+                    r`<strong>Passo 1 (Informação total da amostra):</strong> Para $n$ observações iid da Cauchy com $I(\theta) = 1/2$, temos $I_n(\theta) = n I(\theta) = \frac{n}{2}$.`,
+                    r`<strong>Passo 2 (Inverter para obter o LICR):</strong> $\text{LICR} = \frac{1}{I_n(\theta)} = \frac{1}{n/2} = \frac{2}{n}$.`
                   ],
                   pitfalls: r`Achar que a variância assintótica do EMV é $\infty$ porque a Cauchy não tem variância: na verdade, o EMV e a mediana amostral têm variância finita de ordem $1/n$!`,
-                  shortcut: r`Na $\text{Geo}(p)$, $\text{Var}_{\text{ass}}(\hat{p}) = \frac{p^2(1-p)}{n}$ (compare com Bernoulli: $\frac{p(1-p)}{n}$, só ganha um fator $p$ no numerador!).`
+                  shortcut: r`$I_n(\theta) = n \cdot (1/2) = n/2 \implies \text{LICR} = 1/(n/2) = 2/n$ em 2 segundos!`
                 }
               }
             ]
@@ -1919,7 +1913,7 @@
               body: r`<p>Sob condições de regularidade, o EMV $\hat{\theta}_n$ atinge o LICR assintoticamente:</p>
               $$\sqrt{n}(\hat{\theta}_n - \theta) \stackrel{D}{\longrightarrow} N\left(0,\; \frac{1}{I(\theta)}\right) \quad \text{ou} \quad \hat{\theta}_n \approx N\left(\theta,\; \frac{1}{n I(\theta)}\right).$$`,
               intuition: r`Basta calcular a 2ª derivada de $\ln f(y;\theta)$, trocar o sinal, tirar a esperança para achar $I(\theta)$, e inverter $n I(\theta)$ para ter a variância assintótica!`,
-              shortcut: r`<strong>Checagem do LICR:</strong> um estimador não-viciado atinge o LICR $\frac{1}{n I(\theta)}$ se e somente se a família for exponencial regular e ele for combinação linear da estatística suficiente.`
+              shortcut: r`<strong>Normalidade Assintótica do EMV:</strong> $\hat{\theta}_n \approx N\left(\theta,\; \frac{1}{n I(\theta)}\right)$ — basta achar $I(\theta)$ de 1 observação e dividir por $n$!`
             },
             example: {
               title: 'Exemplo Guiado · EMV da Bernoulli(p)',
@@ -1949,7 +1943,7 @@
                     r`Exponencial: $\ln f = \ln\lambda - \lambda y \implies -\frac{\partial^2 \ln f}{\partial\lambda^2} = \frac{1}{\lambda^2} \implies \frac{1}{n I(\lambda)} = \frac{\lambda^2}{n}$.`
                   ],
                   pitfalls: r`Esquecer de inverter $I(\lambda)$ daria $1/(\lambda n)$ na Poisson em vez de $\lambda/n$.`,
-                  shortcut: r`Atingiu $\text{Var}(\hat{\theta}) = \frac{1}{n I(\theta)}$? É não-viciado de variância mínima (ENVVM)!`
+                  shortcut: r`Na Poisson($\lambda$): $I(\lambda)=1/\lambda \implies \text{Var}_{\text{ass}} = \lambda/n$. Na $\text{Exp}(\lambda)$: $I(\lambda)=1/\lambda^2 \implies \text{Var}_{\text{ass}} = \lambda^2/n$!`
                 }
               },
               {
@@ -1976,7 +1970,7 @@
                     r`Invertendo $n I(p)$, obtemos $\text{Var}_{ass}(\hat{p}) = \frac{p^2(1-p)}{n}$.`
                   ],
                   pitfalls: r`Confundir com a Bernoulli (que tem $p(1-p)/n$) porque falta o fator $p$ extra vindo de $E[Y]=1/p$.`,
-                  shortcut: r`Para $\text{Exp}(\lambda)$ ($E[Y]=1/\lambda$), $I(\lambda) = 1/\lambda^2 \implies$ o LICR de $\lambda$ é $\lambda^2/n$!`
+                  shortcut: r`Na $\text{Geo}(p)$ em $\{1,2,\dots\}$, $I(p) = \frac{1}{p^2(1-p)}$, logo $\text{Var}_{\text{ass}}(\hat{p}) = \frac{p^2(1-p)}{n}$!`
                 }
               }
             ]
@@ -1993,7 +1987,7 @@
                   $$\hat{\phi} = g(\hat{\theta}) \approx N\left(g(\theta),\;\; \frac{[g'(\theta)]^2}{n I(\theta)}\right).$$</li>
               </ul>`,
               intuition: r`Você nunca precisa reescrever a verossimilhança em termos de $\phi$ — ache $\hat{\theta}$ e $I(\theta)$ no parâmetro fácil e depois aplique $g$ e $[g'(\theta)]^2$!`,
-              shortcut: r`<strong>Método Delta em 1 linha:</strong> pegou $\text{Var}_{\text{ass}}(\hat{\theta})$? Para $g(\hat{\theta})$, apenas multiplique por $[g'(\theta)]^2$ (não esqueça do quadrado!).`
+              shortcut: r`<strong>Invariância + Método Delta:</strong> para $\hat{\phi} = g(\hat{\theta})$, plugue $\hat{\theta}$ direto em $g$, derive $g'(\theta)$ e multiplique a variância assintótica de $\hat{\theta}$ por $[g'(\theta)]^2$!`
             },
             example: {
               title: 'Exemplo Guiado · Probabilidade de zero na Poisson',
@@ -2019,12 +2013,11 @@
                 explanation: {
                   idea: r`A propriedade de invariância garante que qualquer transformação $g(\hat{\theta})$ é o EMV de $g(\theta)$.`,
                   steps: [
-                    r`<strong>Passo 1 (Derivada de $g(\theta)$):</strong> Para $g(\theta) = \theta^2$, temos $g'(\theta) = 2\theta$.`,
-                    r`<strong>Passo 2 (Aplicar o Método Delta):</strong> A variância assintótica de $g(\hat{\theta})$ é $[g'(\theta)]^2 \cdot \text{Var}_{\text{ass}}(\hat{\theta})$.`,
-                    r`<strong>Passo 3 (Substituir):</strong> $(2\theta)^2 \cdot \frac{\sigma^2}{n} = \frac{4\theta^2 \sigma^2}{n}$.`
+                    r`<strong>Passo 1 (Identificar a transformação $g$):</strong> Queremos estimar $\tau = g(\lambda) = \lambda^2$, sabendo que o EMV de $\lambda$ é $\hat{\lambda} = \bar{Y}$.`,
+                    r`<strong>Passo 2 (Aplicar a Invariância do EMV):</strong> Pela propriedade de invariância, $\hat{\tau} = g(\hat{\lambda}) = (\bar{Y})^2 = \bar{Y}^2$.`
                   ],
                   pitfalls: r`Não confunda $\bar{Y}^2$ (EMV de $\lambda^2$) com $\frac{1}{n}\sum Y_i^2$ (que estima $E[Y^2] = \lambda^2 + \lambda$).`,
-                  shortcut: r`Método Delta para $\hat{\theta}^2$: derive ($2\theta$), eleve ao quadrado ($4\theta^2$) e multiplique por $\sigma^2/n$!`
+                  shortcut: r`Invariância do EMV: o EMV de $\lambda^2$ é literalmente o quadrado do EMV de $\lambda$: $\hat{\tau} = \bar{Y}^2$!`
                 }
               },
               {
@@ -2051,7 +2044,7 @@
                     r`Multiplicando por $\lambda/n$: $\text{Var}_{ass}(e^{-2\bar{Y}}) = \frac{4\lambda e^{-4\lambda}}{n}$.`
                   ],
                   pitfalls: r`Esquecer de dobrar o expoente ($e^{-2\lambda} \to e^{-4\lambda}$) ou esquecer de elevar o $-2$ ao quadrado ($4$).`,
-                  shortcut: r`Quando $g'(\theta_0) = 0$ (ex: $g(\theta)=\theta^2$ em $\theta=0$), o termo linear zera e a aproximação normal de 1ª ordem degenera!`
+                  shortcut: r`Método Delta em $g(\lambda) = e^{-2\lambda}$: $g'(\lambda) = -2e^{-2\lambda} \implies [g'(\lambda)]^2 \cdot \frac{\lambda}{n} = \frac{4\lambda e^{-4\lambda}}{n}$!`
                 }
               }
             ]
@@ -2083,12 +2076,11 @@
                 explanation: {
                   idea: r`Modelamos primeiro o evento em 1 partida ($X \ge 1$) e usamos independência entre as 5 partidas.`,
                   steps: [
-                    r`<strong>Passo 1 (Verossimilhança):</strong> $L(\lambda) = \prod_{i=1}^n \frac{e^{-\lambda}\lambda^{x_i}}{x_i!} \implies \ell(\lambda) = -n\lambda + \left(\sum x_i\right)\ln\lambda - \sum\ln(x_i!)$.`,
-                    r`<strong>Passo 2 (Derivar e igualar a zero):</strong> $\ell'(\lambda) = -n + \frac{\sum x_i}{\lambda} = 0 \implies \hat{\lambda} = \frac{\sum X_i}{n} = \bar{X}_n$.`,
-                    r`<strong>Passo 3 (Invariância para $\phi = (1 - e^{-\lambda})^5$):</strong> Substituímos $\lambda$ por $\hat{\lambda} = \bar{X}_n$: $\hat{\phi} = (1 - e^{-\bar{X}_n})^5$.`
+                    r`<strong>Passo 1 (Evento em 1 partida):</strong> Como $X_i \sim \text{Poisson}(\lambda)$, $P(X_i \ge 1) = 1 - P(X_i = 0) = 1 - e^{-\lambda}$.`,
+                    r`<strong>Passo 2 (Independência em 5 partidas):</strong> A probabilidade de marcar pelo menos 1 gol em todas as 5 partidas é $\phi(\lambda) = [P(X_i \ge 1)]^5 = (1 - e^{-\lambda})^5$.`
                   ],
                   pitfalls: r`$1 - e^{-5\lambda}$ seria a probabilidade de marcar pelo menos 1 gol no <em>total</em> das 5 partidas, não em <em>cada uma</em> delas.`,
-                  shortcut: r`Invariância do EMV: achou $\hat{\lambda} = \bar{X}_n$? Plugue direto em $g(\lambda)$ sem reparametrizar!`
+                  shortcut: r`Probabilidade em 1 jogo é $1 - e^{-\lambda}$; para os $5$ jogos independentes, basta elevar à 5ª potência: $(1-e^{-\lambda})^5$!`
                 }
               },
               {
@@ -2108,12 +2100,11 @@
                 explanation: {
                   idea: r`A propriedade de invariância dispensa qualquer nova maximização da verossimilhança.`,
                   steps: [
-                    r`<strong>Passo 1 (2ª derivada para 1 observação):</strong> $\ell_1(\lambda) = -\lambda + x\ln\lambda - \ln(x!) \implies \ell_1'(\lambda) = -1 + \frac{x}{\lambda} \implies \ell_1''(\lambda) = -\frac{x}{\lambda^2}$.`,
-                    r`<strong>Passo 2 (Informação de Fisher):</strong> $I(\lambda) = -E[\ell_1''(\lambda)] = \frac{E[X]}{\lambda^2} = \frac{\lambda}{\lambda^2} = \frac{1}{\lambda}$.`,
-                    r`<strong>Passo 3 (Distribuição assintótica):</strong> $\hat{\lambda} \stackrel{\text{ass}}{\sim} N\left(\lambda,\; \frac{1}{n I(\lambda)}\right) = N\left(\lambda,\; \frac{\lambda}{n}\right)$.`
+                    r`<strong>Passo 1 (Usar o EMV de $\lambda$):</strong> Já sabemos que na $\text{Poisson}(\lambda)$ o EMV da taxa é $\hat{\lambda} = \bar{X}_n$.`,
+                    r`<strong>Passo 2 (Aplicar a Invariância do EMV):</strong> Substituindo $\lambda$ por $\hat{\lambda}$ em $\phi(\lambda) = (1-e^{-\lambda})^5$, obtemos $\hat{\phi} = (1 - e^{-\bar{X}_n})^5$.`
                   ],
                   pitfalls: r`Usar $n\bar{X}_n = \sum X_i$ em vez de $\bar{X}_n$ dentro da exponencial.`,
-                  shortcut: r`Na Poisson($\lambda$), $\text{Var}(\bar{X}) = \lambda/n$ já é a variância exata — que coincide com $\frac{1}{n I(\lambda)}$!`
+                  shortcut: r`Pela invariância do EMV, troque $\lambda$ por $\hat{\lambda} = \bar{X}_n$ direto na fórmula: $\hat{\phi} = (1 - e^{-\bar{X}_n})^5$!`
                 }
               },
               {
@@ -2140,7 +2131,7 @@
                     r`Multiplicando por $\text{Var}_{ass}(\hat{\lambda}) = \lambda/n$: $\text{Var}_{ass}(\hat{\phi}) = \frac{25\lambda e^{-2\lambda}(1-e^{-\lambda})^8}{n}$.`
                   ],
                   pitfalls: r`Esquecer a derivada interna $e^{-\lambda}$ ou esquecer de elevar $g'(\lambda)$ ao quadrado (mantendo $5$ e potência $4$ em vez de $25$ e $8$).`,
-                  shortcut: r`Regra da cadeia em $(1-e^{-\lambda})^5$: $5(1-e^{-\lambda})^4 \cdot e^{-\lambda}$; elevando ao quadrado vira $25 e^{-2\lambda}(1-e^{-\lambda})^8$!`
+                  shortcut: r`Derive $g(\lambda) = (1-e^{-\lambda})^5$ pela regra da cadeia ($5(1-e^{-\lambda})^4 e^{-\lambda}$), eleve ao quadrado e multiplique por $\lambda/n$!`
                 }
               }
             ]

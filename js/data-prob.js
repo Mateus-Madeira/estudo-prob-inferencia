@@ -25,7 +25,7 @@
               body: r`<p>A <strong>Função de Distribuição Conjunta (FDC)</strong> é $F(x,y) = P(X \le x, Y \le y)$. Para ser válida, deve tender a $0$ nos extremos negativos, a $1$ quando $x,y \to +\infty$, ser contínua à direita e satisfazer a condição do retângulo $\Delta F \ge 0$.</p>
               <p>Para extrair as <strong>FDCs marginais</strong>, levamos a outra variável para $+\infty$: $F_X(x) = \lim_{y\to+\infty} F(x,y)$ e $F_Y(y) = \lim_{x\to+\infty} F(x,y)$. Quando $F$ é suave no suporte, a <strong>densidade conjunta</strong> sai pela derivada mista: $f(x,y) = \frac{\partial^2 F(x,y)}{\partial x \partial y}$.</p>`,
               intuition: r`Pense em $F(x,y)$ como o volume acumulado até o canto $(x,y)$. Mandar $y \to +\infty$ significa somar toda a altura vertical, sobrando apenas a distribuição acumulada de $X$.`,
-              shortcut: r`<strong>Teste relâmpago para $f(x,y)$:</strong> cheque 2 coisas em ordem: (1) $f \ge 0$ no suporte; (2) na função de distribuição $F(x,y)$, $f(x,y) = \frac{\partial^2 F}{\partial x\partial y}$ só vale dentro da região positiva!`
+              shortcut: r`<strong>Teste relâmpago para $F(x,y)$ e $f(x,y)$:</strong> cheque 2 coisas: (1) $f(x,y) \ge 0$; (2) $\iint f = 1$. Para achar $f$ de $F$, derive $\frac{\partial^2 F}{\partial x\partial y}$ só nos ramos onde $F$ depende de $x$ e $y$ juntos!`
             },
             example: {
               title: 'Exemplo Guiado · De F(x,y) para f(x,y) e F_X(x)',
@@ -84,7 +84,7 @@
                     r`Como o suporte é o retângulo $[0,3) \times [0,\infty)$ e $f(x,y) = \frac{1}{3}\cdot e^{-y}$, temos $X \sim U(0,3)$ e $Y \sim \text{Exp}(1)$ independentes.`
                   ],
                   pitfalls: r`Não confunda $\frac{\partial F}{\partial y} = \frac{x}{3}e^{-y}$ com a densidade conjunta — falta ainda derivar em $x$!`,
-                  shortcut: r`Em $(0,1)^2$, $c \int_0^1 x\,dx \int_0^1 y\,dy = c(1/2)(1/2) = c/4 = 1 \implies c = 4$ em 2 segundos!`
+                  shortcut: r`Viu $F(x,y) = g(x)h(y)$ em suporte retangular? Derive cada fator separado ($g'(x)h'(y)$) e já conclua independência!`
                 }
               }
             ]
@@ -97,7 +97,7 @@
               body: r`<p>Quando o suporte $R$ é um triângulo ou região curva, encontramos a constante $k$ impondo $\iint_R f(x,y)\,dx\,dy = 1$.</p>
               <p>Para achar a marginal $f_X(x)$, <strong>fixamos $x$</strong> e integramos em $y$ dentro dos limites que dependem de $x$ (fatia vertical). Para $f_Y(y)$, <strong>fixamos $y$</strong> e integramos em $x$ (fatia horizontal).</p>`,
               warning: r`Sempre verifique se a integral converge! Densidades polinomiais em regiões ilimitadas (como $kx^2+y^2$ para $x,y \ge 30$) divergem para $+\infty$ qualquer que seja $k \ge 0$.`,
-              shortcut: r`<strong>Regra das fatias em 2D:</strong> para achar $f_X(x)$ (integra em $dy$), trace uma linha <strong>vertical</strong> no desenho; para $f_Y(y)$ (integra em $dx$), trace uma linha <strong>horizontal</strong>!`
+              shortcut: r`<strong>Regra das fatias em 2D:</strong> para achar $f_X(x)$ (integra em $dy$), trace uma linha vertical em $x$ fixo para ler piso e teto de $y$; para $f_Y(y)$ (integra em $dx$), trace uma linha horizontal!`
             },
             visualizer: { type: 'region2d', preset: 'q2' },
             example: {
@@ -130,7 +130,7 @@
                     r`Logo $k \cdot 2 = 1 \implies k = 1/2$.`
                   ],
                   pitfalls: r`Um erro comum é usar a área do quadrado $2\times 2 = 4$ (que daria $k=1/4$) esquecendo de dividir por $2$ no triângulo.`,
-                  shortcut: r`Para achar $f_X(x)$, olhe os limites de $y$: $\int_x^2 (1/2)\,dy = (2-x)/2$ direto!`
+                  shortcut: r`Densidade constante $k$ em região simples = $1/\text{Área}(R)$! Triângulo de base $2$ e altura $2$ tem área $2 \implies k = 1/2$.`
                 }
               },
               {
@@ -157,7 +157,7 @@
                     r`Somando as frações: $\frac{6 - 8 + 3}{12} = \frac{1}{12}$, logo $\frac{k}{24} = 1 \implies k = 24$.`
                   ],
                   pitfalls: r`Integrar até $1$ nos dois limites (como se fosse o quadrado $[0,1]^2$) daria $k/4 = 1 \implies k=4$, errando a região triangular.`,
-                  shortcut: r`Em $0 \le y \le 1 - x^2$, para cada $y$ fixo o $x$ varia simetricamente de $-\sqrt{1-y}$ até $+\sqrt{1-y}$: comprimento $2\sqrt{1-y}$!`
+                  shortcut: r`Em $f(x,y) = kxy$ no triângulo $x+y \le 1$, use o truque Beta/polinomial: $\int_0^1 x\frac{(1-x)^2}{2}dx = \frac{1}{24} \implies k = 24$.`
                 }
               }
             ]
@@ -170,7 +170,7 @@
               body: r`<p>No caso discreto, normalizamos somando $p(x,y)$ em todos os pares do suporte: $\sum_{x,y} p(x,y) = 1$, e obtemos marginais somando linhas ou colunas.</p>
               <p>Para eventos com duas variáveis contínuas uniformes no quadrado, a <strong>probabilidade geométrica</strong> (razão de áreas) economiza páginas de integrais duplas!</p>`,
               intuition: r`Dois testes rápidos de independência: (1) se $f(x,y) = g(x)h(y)$ em suporte retangular $A \times B$, são independentes; (2) se o suporte tem "buracos" ou bordas inclinadas (quadrantes opostos, $x < y$), nunca são independentes.`,
-              shortcut: r`<strong>Regra das fatias em 2D:</strong> para achar $f_X(x)$ (integra em $dy$), trace uma linha <strong>vertical</strong> no desenho; para $f_Y(y)$ (integra em $dx$), trace uma linha <strong>horizontal</strong>!`
+              shortcut: r`<strong>Independência em 3 segundos:</strong> suporte não-retangular (triângulo $0 < x < y$ ou $x+y \le 1$) $\implies$ <strong>NÃO são independentes</strong> na hora! Se for retângulo, veja se $f(x,y)$ fatora em $g(x)h(y)$.`
             },
             example: {
               title: 'Exemplo Guiado · P(X = Y) para Geométricas iid',
@@ -200,7 +200,7 @@
                     r`Em (II), o suporte é o retângulo $\mathbb{R} \times [0,\infty)$ e $e^{-\frac{1}{\pi}(\frac{x^2}{4}+y)} = e^{-\frac{x^2}{4\pi}} \cdot e^{-\frac{y}{\pi}}$ fatora perfeitamente.`
                   ],
                   pitfalls: r`Olhar só para "$f(x,y) = \text{constante}$" em (I) engana: se a região não for um retângulo único, não há independência.`,
-                  shortcut: r`Suporte triangular ($0 < x < y < 2$): se $X=1{,}8$, $Y$ não pode ser $0{,}5$, logo NÃO são independentes sem fazer integral!`
+                  shortcut: r`Olhou para suportes em blocos desconexos nos quadrantes opostos? Já descarte independência sem fazer uma integral!`
                 }
               },
               {
@@ -228,7 +228,7 @@
                     r`Somando os dois blocos: $P(X < 0, Y \ge 0) = \frac{3 + 2}{40} = \frac{5}{40} = \frac{1}{8}$.`
                   ],
                   pitfalls: r`Um erro frequente é incluir $x=0$ em $X < 0$ (que é estrito) ou esquecer $y=0$ em $Y \ge 0$.`,
-                  shortcut: r`Veja se fatora em $g(x)h(y)$ num retângulo: $(x+y)$ não fatora em produto de função de $x$ por função de $y$, logo NÃO são independentes!`
+                  shortcut: r`Em tabela discreta com soma dada ($\sum |x+y| = 40$), $c = 1/40$ imediato; depois conte só as células onde $x < 0$ e $y \ge 0$.`
                 }
               }
             ]
@@ -265,7 +265,7 @@
                     r`Fixando $y \in [0,2)$, o suporte ativo só existe até $x = y$; após $x = y$, a probabilidade acumulada estaciona no valor da borda: $F_Y(y) = \frac{2y^2 \cdot y^2 - y^4}{16} = \frac{y^4}{16}$.`
                   ],
                   pitfalls: r`Olhar para o ramo $x \ge y$ e dizer que $F_Y(y) = 0$ é um erro clássico: na região $0 \le y < 2$ o ramo $0$ só se refere a pontos fora do suporte onde $F$ já deveria valer $F(y,y)$ — o valor estaciona em $y^4/16$.`,
-                  shortcut: r`$\int_0^1 \int_0^{1-x} c x y\,dy\,dx$: a integral interna em $y$ dá $\frac{(1-x)^2}{2}$, e depois Beta ou expansão direta dá $c/24 = 1 \implies c=24$!`
+                  shortcut: r`Marginal pela FDC: mande a outra variável para $+\infty$ substituindo pelo limite superior do suporte ($y \to 2$).`
                 }
               },
               {
@@ -291,7 +291,7 @@
                     r`Em $x$: $\frac{\partial}{\partial x}\left(\frac{x^2 y}{4}\right) = \frac{2xy}{4} = \frac{xy}{2}$ para $0 \le x < y < 2$.`
                   ],
                   pitfalls: r`Derivar primeiro em $x$ mantém o termo $-4x^3/16$, que desaparece quando derivamos em $y$ logo em seguida.`,
-                  shortcut: r`No triângulo $x+y \le 1$, a fatia vertical para $x$ fixo sempre vai de $y=0$ até $y = 1 - x$!`
+                  shortcut: r`No ramo ativo $0 \le x < y < 2$, derive $\frac{\partial^2 F}{\partial x\partial y}$ só nos termos que contêm $x$ e $y$ juntos ($2x^2y^2/16$).`
                 }
               },
               {
@@ -318,7 +318,7 @@
                     r`Como $f_X(x)f_Y(y) \neq \frac{xy}{2}$ e o suporte é triangular ($x < y$), $X$ e $Y$ não são independentes.`
                   ],
                   pitfalls: r`Ver $f(x,y) = xy/2$ e concluir independência ignora que o suporte $x < y$ acopla os valores possíveis de $X$ e $Y$.`,
-                  shortcut: r`Por simetria de $f(x,y) = 24xy$ em $x+y \le 1$, $f_Y(y)$ tem exatamente a mesma forma de $f_X(x)$ trocando $x$ por $y$!`
+                  shortcut: r`Como $0 \le x < y < 2$ é um triângulo (não retângulo), $X$ e $Y$ já são dependentes antes mesmo de derivar $F_X$ e $F_Y$!`
                 }
               }
             ]
@@ -353,7 +353,7 @@
                     r`Logo $\frac{4k}{5} = 1 \implies k = \frac{5}{4}$.`
                   ],
                   pitfalls: r`Um erro algébrico clássico é esquecer de multiplicar por $2$ ao trocar $\int_{-1}^1$ por $\int_0^1$, o que dobraria $k$ incorretamente para $5/2$.`,
-                  shortcut: r`Área complementar em $|X-Y| < d$ dentro de $[0,L]^2$: $1 - \left(\frac{L-d}{L}\right)^2 = 1 - (50/60)^2 = 11/36$!`
+                  shortcut: r`Para $0 \le y \le 1-x^2$, integre primeiro em $y$ (dá polinômio par em $x$) e use simetria $2\int_0^1 (\dots)\,dx$!`
                 }
               },
               {
@@ -380,7 +380,7 @@
                     r`Calculando: $\frac{5}{2}\left[\frac{(1-y)^{3/2}}{3} + y(1-y)^{1/2}\right] = \frac{5}{6}\sqrt{1-y}(1-y+3y) = \frac{5}{6}(1+2y)\sqrt{1-y}$.`
                   ],
                   pitfalls: r`Na fatia horizontal, esquecer o ramo negativo $-\sqrt{1-y} \le x \le 0$ perde um fator $2$ em $f_Y(y)$.`,
-                  shortcut: r`Mesma fórmula complementar com $d=15$: $1 - (45/60)^2 = 1 - (3/4)^2 = 7/16$!`
+                  shortcut: r`Fatia vertical ($dy$) dá $f_X(x)$ polinomial; fatia horizontal ($dx$) dá $f_Y(y)$ usando $x \in [-\sqrt{1-y}, +\sqrt{1-y}]$.`
                 }
               },
               {
@@ -406,7 +406,7 @@
                     r`Substituindo $1/2$: $\frac{5}{8}\left(\frac{1}{2} - \frac{1}{160}\right) = \frac{5}{8}\cdot \frac{79}{160} = \frac{79}{256}$.`
                   ],
                   pitfalls: r`Trocar $(1/2)^5 = 1/32$ por $1/16$ ou esquecer de dividir por $5$ altera o numerador final.`,
-                  shortcut: r`Se os dois precisam esperar menos que $t$ e o máximo é $t=10$, a área dentro do quadrado $[0,60]^2$ encolhe para o complemento $(50/60)^2$.`
+                  shortcut: r`Evento só em $X$ ($P(0 \le X < 1/2)$)? Integre direto a marginal $f_X(x)$ — nunca volte para a integral dupla!`
                 }
               }
             ]
@@ -441,7 +441,7 @@
                     r`Soma total: $(1+1+2+1+1+1+1)/8 = 1$.`
                   ],
                   pitfalls: r`Note que $Y$ é o lançamento da <em>primeira</em> cara: se saem 3 caras ($CCC$), a primeira já saiu no lance $1$, logo $(3,1)$ e nunca $(3,3)$!`,
-                  shortcut: r`Cheque sempre se a integral no retângulo $[0,1]\times[0,2]$ fecha $1$: aqui $(1+2)/2 \cdot 2$? Calcule $\int_0^1\int_0^2 c(x+y)$!`
+                  shortcut: r`Com 3 moedas ($2^3 = 8$ casos), liste os 8 resultados em 10 segundos e agrupe os pares $(X, Y)$ idênticos.`
                 }
               },
               {
@@ -463,11 +463,11 @@
                 explanation: {
                   idea: r`Somamos sobre $y$ para obter $p_X(x)$ e sobre $x$ para obter $p_Y(y)$.`,
                   steps: [
-                    r`<strong>Passo 1 (Integrar em $y$):</strong> $f_X(x) = \int_0^2 \frac{1}{3}(x + y)\,dy = \frac{1}{3}\left[xy + \frac{y^2}{2}\right]_0^2$.`,
-                    r`<strong>Passo 2 (Avaliar nos limites):</strong> $= \frac{1}{3}\left(2x + \frac{4}{2}\right) = \frac{2x + 2}{3}$ para $x \in [0, 1]$.`
+                    r`<strong>Passo 1 (Marginal de $X$ — somar sobre $y$):</strong> Somando as colunas para cada $x$: $p_X(0)=1/8$, $p_X(1)=1/8+1/8+1/8=3/8$, $p_X(2)=2/8+1/8=3/8$ e $p_X(3)=1/8$ (exatamente $\text{Bin}(3, 1/2)$).`,
+                    r`<strong>Passo 2 (Marginal de $Y$ — somar sobre $x$):</strong> Somando as linhas para cada $y$: $p_Y(0)=1/8$, $p_Y(1)=(1+2+1)/8=1/2$, $p_Y(2)=(1+1)/8=1/4$ e $p_Y(3)=1/8$.`
                   ],
                   pitfalls: r`Não confunda $p_Y(0)=0$: o evento "nenhuma cara" ($KKK$) ocorre com probabilidade $1/8$ e foi mapeado para $Y=0$.`,
-                  shortcut: r`Para $f_X(x)$, integre na outra variável ($y$) de $0$ a $2$: $\frac{1}{3}(2x + 2)$.`
+                  shortcut: r`Some cada coluna para achar $p_X(x)$ (Binomial$(3, 1/2)$) e cada linha para achar $p_Y(y)$, conferindo que ambas somam $1$.`
                 }
               },
               {
@@ -494,7 +494,7 @@
                     r`Para $P(X \le 2 \text{ ou } Y \le 1)$, todo resultado com $X \le 2$ entra, e o único caso com $X=3$ é $(3,1)$, que satisfaz $Y \le 1$. Logo a união cobre todos os $8$ resultados: probabilidade $1$.`
                   ],
                   pitfalls: r`Muita gente marca $7/8$ na união esquecendo que o par $(3,1)$ satisfaz $Y \le 1$, então também entra na união.`,
-                  shortcut: r`Em suporte retangular, basta olhar se $f(x,y)$ se escreve como $g(x)h(y)$: $x+y$ é SOMA, não produto!`
+                  shortcut: r`Para $P(X \le 2 \text{ ou } Y \le 1)$, cheque se sobrou algum ponto fora da união: aqui apenas $(3, 0)$ seria fora, mas $p(3,0)=0$, logo soma $1$!`
                 }
               }
             ]
@@ -520,7 +520,7 @@
               $$f_Y(y) = f_X\big(g^{-1}(y)\big)\left|\frac{d}{dy}g^{-1}(y)\right|,$$
               <p>sempre traduzindo o suporte de $x$ para $y$.</p>`,
               intuition: r`O fator $\left|\frac{dx}{dy}\right|$ garante que a probabilidade em um intervalo pequeno $f_X(x)\,dx$ seja preservada como $f_Y(y)\,dy$.`,
-              shortcut: r`<strong>Transformação 1D linear $Y = aX + b$:</strong> não perca tempo montando Jacobiano — faça direto $f_Y(y) = \frac{1}{|a|}f_X\left(\frac{y-b}{a}\right)$ e troque os limites do suporte!`
+              shortcut: r`<strong>Transformação 1D linear $Y = aX + b$:</strong> não perca tempo montando Jacobiano — $U(c, d)$ vira Uniforme em $(ac+b, ad+b)$ e $N(\mu, \sigma^2)$ vira $N(a\mu+b, a^2\sigma^2)$!`
             },
             example: {
               title: 'Exemplo Guiado · Lognormal a partir da Normal Padrão',
@@ -552,7 +552,7 @@
                     r`Logo $f_Y(y) = \frac{1}{2}\cdot\frac{1}{3} = \frac{1}{6}$ para $y \in (1,7)$.`
                   ],
                   pitfalls: r`Esquecer de multiplicar por $|dx/dy| = 1/3$ deixaria $f_Y(y)=1/2$ num intervalo de comprimento $6$ (integral daria $3$).`,
-                  shortcut: r`Transformação afim $Y = aX+b$ com $X \sim U(0,2)$: $Y$ continua Uniforme no intervalo transformado $(1, 7)$!`
+                  shortcut: r`Transformação afim $Y = aX + b$ de Uniforme $U(0,2)$: $Y$ continua Uniforme no novo intervalo $(1, 7)$ com densidade $1/6$!`
                 }
               },
               {
@@ -578,7 +578,7 @@
                     r`Substituindo: $f_Y(y) = f_X(y^2)\cdot 2y = \frac{1}{2}e^{-y^2/2}\cdot 2y = y e^{-y^2/2}$ para $y > 0$.`
                   ],
                   pitfalls: r`Substituir $x = y^2$ sem multiplicar por $2y$ dá $\frac{1}{2}e^{-y^2/2}$, que não integra $1$.`,
-                  shortcut: r`Para $Y = X^2$ com suporte simétrico $(-1, 1)$, cada $y > 0$ vem de $+\sqrt{y}$ e $-\sqrt{y}$: some as duas contribuições (fator $2$)!`
+                  shortcut: r`Para $Y = \sqrt{X}$ ($y > 0$), $x = y^2$ e $dx = 2y\,dy$: troque $x$ por $y^2$ na densidade de $\text{Exp}(1/2)$ e multiplique por $2y$.`
                 }
               }
             ]
@@ -596,7 +596,7 @@
                 <li><strong>Densidade</strong>: $f_{U,V}(u,v) = f_{X,Y}(h_1, h_2) \cdot |J|$ no novo suporte.</li>
               </ol>`,
               warning: r`Se o problema pede só 1 variável (como $Z = X+Y$), crie uma variável auxiliar simples (ex: $W = X$), faça o Jacobiano 2D e depois integre $W$ fora para achar a marginal de $Z$.`,
-              shortcut: r`<strong>Jacobiano 2D sem errar o sinal:</strong> use sempre o <strong>módulo</strong> $|\det J|$; se calcular $\det\frac{\partial(u,v)}{\partial(x,y)}$ (mais fácil de derivar), basta inverter $1/|\det|$ no final!`
+              shortcut: r`<strong>Jacobiano 2D sem errar o sinal:</strong> use sempre o <strong>módulo</strong> $|\det J|$; se for mais fácil derivar $(u,v)$ em $(x,y)$, calcule $\det\frac{\partial(u,v)}{\partial(x,y)}$ e inverta $1/|\det|$ no final!`
             },
             example: {
               title: 'Exemplo Guiado · Suporte de (Z, W) = (X + Y, X)',
@@ -628,7 +628,7 @@
                     r`<strong>Passo 3 (Substituir na conjunta):</strong> Como $x = \frac{u+v}{2}$ e $y = \frac{u-v}{2}$, $x+y = u$, logo $f_{U,V}(u,v) = \frac{1}{2}e^{-u}$ no suporte $u > 0, -u < v < u$.`
                   ],
                   pitfalls: r`O erro mais comum é esquecer o módulo (deixando $-1/2$) ou calcular o Jacobiano direto $\det \frac{\partial(u,v)}{\partial(x,y)} = -2$ e esquecer de inverter ($1/|-2| = 1/2$).`,
-                  shortcut: r`Para $U = X+Y, V = X-Y$, o Jacobiano inverso tem sempre módulo $1/2$!`
+                  shortcut: r`Para $U = X+Y, V = X-Y$, o Jacobiano direto tem $|\det| = 2$, então o Jacobiano inverso tem sempre $|J| = 1/2$!`
                 }
               },
               {
@@ -655,7 +655,7 @@
                     r`Se $1 < z < 2$: $z-1 < w < 1 \implies f_Z(z) = \int_{z-1}^1 1\,dw = 2 - z$.`
                   ],
                   pitfalls: r`Achar que a soma de duas uniformes dá outra uniforme é uma das armadilhas mais clássicas de Probabilidade.`,
-                  shortcut: r`Para não errar o novo suporte $(u,v)$, substitua as desigualdades originais ($x>0, y>0$) pelas fórmulas de $x(u,v)$ e $y(u,v)$!`
+                  shortcut: r`Soma de duas $U(0,1)$ independentes = clássico chapéu triangular em $(0,2)$: $z$ em $(0,1]$ e $2-z$ em $(1,2)$.`
                 }
               }
             ]
@@ -671,7 +671,7 @@
                 <li><strong>FGM para somas</strong>: se $X_1, \dots, X_n$ são independentes, $M_{X_1+\dots+X_n}(t) = \prod_{i=1}^n M_{X_i}(t)$. Se você reconhecer a FGM resultante, já sabe a distribuição pela unicidade!</li>
               </ul>`,
               intuition: r`Em sistemas de reserva (standby), onde um componente entra em operação assim que o anterior falha, o tempo total é a soma $X_1 + \dots + X_n$.`,
-              shortcut: r`<strong>Jacobiano 2D sem errar o sinal:</strong> use sempre o <strong>módulo</strong> $|\det J|$; se calcular $\det\frac{\partial(u,v)}{\partial(x,y)}$ (mais fácil de derivar), basta inverter $1/|\det|$ no final!`
+              shortcut: r`<strong>Soma de independentes via FGM:</strong> nunca faça integral de convolução para somar Exponenciais ou Normais iid — multiplique $M_X(t)M_Y(t)$ e reconheça a família pelo expoente!`
             },
             example: {
               title: 'Exemplo Guiado · Soma de Poissons por FGM',
@@ -701,7 +701,7 @@
                     r`$M_T(t) = \left(\frac{\lambda}{\lambda - t}\right)^3$, que é exatamente a FGM da $\text{Gama}(\alpha=3, \lambda)$.`
                   ],
                   pitfalls: r`Não confunda sistema em <strong>série</strong> (mínimo $\to \text{Exp}(3\lambda)$) com sistema em <strong>reserva/standby</strong> (soma $\to \text{Gama}(3,\lambda)$).`,
-                  shortcut: r`Para $Z = X + Y$ de $U(0,1)$ iid, $f_Z(z)$ forma o clássico "chapéu triangular": sobe linearmente em $(0,1)$ ($f_Z(z)=z$) e desce em $(1,2)$ ($f_Z(z)=2-z$)!`
+                  shortcut: r`Soma de $n$ $\text{Exp}(\lambda)$ iid: multiplique as FGMs $\left(\frac{\lambda}{\lambda - t}\right)^n \implies \text{Gama}(n, \lambda)$ sem nenhuma integral!`
                 }
               },
               {
@@ -728,7 +728,7 @@
                     r`Como $X \perp Y$, $P(X=u, Y=v/u) = \frac{1}{2}\cdot\frac{1}{2} = \frac{1}{4} = P(U=u)P(V=v)$.`
                   ],
                   pitfalls: r`Assumir que "compartilhar uma variável = dependência" é uma falácia comum.`,
-                  shortcut: r`Soma de Normais independentes: some as médias e some as variâncias — nunca some os desvios padrão!`
+                  shortcut: r`Mesmo dependendo da mesma $X$, se $P(U=u, V=v) = 1/4 = P(U=u)P(V=v)$ para todo par, $U$ e $V$ são independentes!`
                 }
               }
             ]
@@ -765,7 +765,7 @@
                     r`Como $x > 0, y > 0$, a soma $u > 0$ e a razão $v > 0$ não têm restrição cruzada.`
                   ],
                   pitfalls: r`Inverter $x$ e $y$ nas fórmulas (colocando $v$ em $y$ em vez de $x$) troca a razão para $Y/X$.`,
-                  shortcut: r`$f_{X,Y}(x,y) = e^{-x-y} \implies$ inverta $x=u, y=v/u$ ou $x=uv, y=u(1-v)$ conforme a transformação pedida e multiplique pelo $|J|$!`
+                  shortcut: r`Em $U = X+Y, V = X/Y$, substitua $x = vy$ na soma: $u = y(1+v) \implies y = \frac{u}{1+v}$ e $x = \frac{uv}{1+v}$.`
                 }
               },
               {
@@ -791,7 +791,7 @@
                     r`Tomando o módulo: $|J| = \frac{u}{(1+v)^2}$.`
                   ],
                   pitfalls: r`Esquecer a regra do quociente em $\frac{\partial}{\partial v}\left(\frac{uv}{1+v}\right) = \frac{u(1+v)-uv}{(1+v)^2} = \frac{u}{(1+v)^2}$ é um erro comum.`,
-                  shortcut: r`Na exponencial $e^{-(x+y)}$, com $U = X+Y$, o expoente vira simplesmente $-U$!`
+                  shortcut: r`Na transformação $(x,y) = \left(\frac{uv}{1+v}, \frac{u}{1+v}\right)$, um truque rápido é fatorar $u$ de uma coluna: $|J| = \frac{u}{(1+v)^2}$.`
                 }
               },
               {
@@ -818,7 +818,7 @@
                     r`Além disso, para $Z = \frac{V}{1+V}$, $f_Z(z) = 1$ em $(0,1)$, ou seja, $Z \sim U[0,1]$.`
                   ],
                   pitfalls: r`Sem o fator $u$ vindo do Jacobiano, a marginal de $U$ pareceria $\text{Exp}(\theta)$ em vez de $\text{Gama}(2,\theta)$.`,
-                  shortcut: r`$U = X+Y \sim \text{Gama}(2,1)$ e $V = X/(X+Y) \sim U(0,1)$ são independentes — resultado clássico de Gamma-Beta!`
+                  shortcut: r`Densidade fatora em $g(u)h(v)$ sobre o retângulo $u > 0, v > 0$ $\implies U$ e $V$ são independentes de imediato!`
                 }
               }
             ]
@@ -853,7 +853,7 @@
                     r`<strong>Passo 3 (Alternativa via coordenadas polares):</strong> Escrevendo $X = R\cos\Theta$ e $Y = R\sin\Theta$ com $R^2 = Z \sim \text{Exp}(1/2)$ e $\Theta \sim U(-\pi,\pi)$ independentes, temos $W = \cot\Theta$, provando a independência imediatamente.`
                   ],
                   pitfalls: r`Ignorar o ramo $y < 0$ faz perder exatamente metade da probabilidade total ($1/2$ em vez de $1$).`,
-                  shortcut: r`Para $X, Y \stackrel{\text{iid}}{\sim} N(0,1)$, pense direto em polares: o raio $R^2$ ($\chi^2_2$) e o ângulo $\Theta$ (Cauchy via $\cot\Theta$) são sempre independentes!`
+                  shortcut: r`Transformação 2-para-1 ($Z = X^2+Y^2, W = X/Y$): some os dois ramos simétricos ($y > 0$ e $y < 0$) ou passe para polares $(R, \Theta)$!`
                 }
               },
               {
@@ -879,7 +879,7 @@
                     r`Como $z > 0$ e $w \in \mathbb{R}$ formam um retângulo, a fatoração prova independência.`
                   ],
                   pitfalls: r`Restringir $w > 0$ está errado porque $X$ e $Y$ podem ter sinais opostos ($W < 0$).`,
-                  shortcut: r`Para achar a marginal de $U = X+Y$, integre $v$ de $0$ até $u$: $\int_0^u \lambda^2 e^{-\lambda u} dv = \lambda^2 u e^{-\lambda u}$!`
+                  shortcut: r`Os $2$ ramos cancelam o $1/2$ do Jacobiano $\frac{1}{2(1+w^2)}$, deixando exatamente $\frac{1}{2}e^{-z/2}\cdot\frac{1}{\pi(1+w^2)}$.`
                 }
               },
               {
@@ -904,7 +904,7 @@
                     r`$f_W(w) = \frac{1}{\pi(1+w^2)}$ ($w \in \mathbb{R}$) é a distribuição $\text{Cauchy}(0,1)$.`
                   ],
                   pitfalls: r`Não confunda $\text{Exp}(1/2)$ com $\text{Exp}(2)$: o parâmetro na frente do $z$ no expoente é $\lambda = 1/2$.`,
-                  shortcut: r`Soma de $n$ Exponenciais($\lambda$) iid = $\text{Gama}(n, \lambda)$!`
+                  shortcut: r`$\frac{1}{2}e^{-z/2}$ é $\text{Exp}(1/2) \equiv \chi^2_2$, e $\frac{1}{\pi(1+w^2)}$ é a clássica $\text{Cauchy}(0,1)$!`
                 }
               }
             ]
@@ -932,14 +932,14 @@
                 <li><strong>Mínimo $Y_1 = \min X_i$</strong>: $\{Y_1 > y\} \iff \{\text{todos } X_i > y\}$, logo $F_{Y_1}(y) = 1 - [1-F(y)]^n$ e $f_{Y_1}(y) = n[1-F(y)]^{n-1}f(y)$.</li>
               </ul>`,
               intuition: r`Nunca use $P(Y_1 \le y)$ diretamente! Para o mínimo, passe sempre pelo complementar $P(Y_1 > y) = \prod P(X_i > y)$, porque "o menor ser maior que $y$" significa "todos serem maiores que $y$".`,
-              shortcut: r`<strong>Condicional em 1 olho:</strong> na conjunta uniforme numa região (ex: triângulo $0 \le y \le x \le 1$), $Y \mid X=x$ é sempre <strong>Uniforme</strong> na fatia vertical daquele $x$!`
+              shortcut: r`<strong>Máximo e Mínimo em 1 linha:</strong> para o máximo $Y_n$, eleve a FDC à $n$: $F_{Y_n}(y) = [F(y)]^n$. Para o mínimo $Y_1$, use a sobrevivência: $1 - F_{Y_1}(y) = [1 - F(y)]^n$!`
             },
             example: {
-              title: 'Exemplo Guiado · Condicional Contínua em Triângulo',
-              body: r`<p>Seja $(X,Y)$ uniforme no triângulo $0 < y < x < 1$ ($f(x,y) = 2$).</p>
-              <p><strong>Passo 1 (Marginal de $X$):</strong> Para $x \in (0,1)$ fixo, $y$ varia de $0$ até $x$, logo $f_X(x) = \int_0^x 2\,dy = 2x$.</p>
-              <p><strong>Passo 2 (Dividir conjunta pela marginal):</strong> $f_{Y|X}(y \mid x) = \frac{f(x,y)}{f_X(x)} = \frac{2}{2x} = \frac{1}{x}$ para $0 < y < x$.</p>
-              <p><strong>Passo 3 (Reconhecer):</strong> Como não depende de $y$, $Y \mid X=x \sim U(0, x)$ (logo $E[Y \mid X=x] = x/2$).</p>`
+              title: 'Exemplo Guiado · Máximo e Mínimo na Uniforme U(0, 1)',
+              body: r`<p>Sejam $X_1, X_2, X_3 \stackrel{\text{iid}}{\sim} U(0,1)$, logo $F(x) = x$ e $f(x) = 1$ em $(0,1)$.</p>
+              <p><strong>Passo 1 (FDC e densidade do máximo $Y_3$):</strong> $F_{Y_3}(y) = [F(y)]^3 = y^3$ para $y \in (0,1)$, e derivando temos $f_{Y_3}(y) = 3y^2$.</p>
+              <p><strong>Passo 2 (Sobrevivência e densidade do mínimo $Y_1$):</strong> $1 - F_{Y_1}(y) = [1 - F(y)]^3 = (1-y)^3$, logo $F_{Y_1}(y) = 1 - (1-y)^3$ e $f_{Y_1}(y) = 3(1-y)^2$.</p>
+              <p><strong>Passo 3 (Checar médias):</strong> $E[Y_1] = \int_0^1 3y(1-y)^2\,dy = 1/4$ e $E[Y_3] = \int_0^1 3y^3\,dy = 3/4$.</p>`
             },
             fixations: [
               {
@@ -964,7 +964,7 @@
                     r`Pela independência, $P(Y_3 \le 1) = [F(1)]^3 = (1/2)^3 = 1/8$.`
                   ],
                   pitfalls: r`$7/8$ seria $P(Y_3 > 1)$ (pelo menos um maior que $1$), não $P(Y_3 \le 1)$.`,
-                  shortcut: r`Condicional $Y \mid X=x$ em região de densidade constante $f(x,y) = c$: é sempre Uniforme na fatia vertical de $y$!`
+                  shortcut: r`FDC do máximo $Y_n$: eleve a FDC individual à potência $n$ — aqui $F_{Y_3}(1) = (1/2)^3 = 1/8$ em 2 segundos!`
                 }
               },
               {
@@ -991,7 +991,7 @@
                     r`Reconhecemos a FDC de $\text{Pareto}(1, nc)$.`
                   ],
                   pitfalls: r`Tentar fazer $[F(y)]^n = (1-y^{-c})^n$ dá a distribuição do <em>máximo</em> $Y_n$, que não é Pareto.`,
-                  shortcut: r`Com $f(x,y) = f_{Y|X}(y|x)f_X(x)$, basta multiplicar as duas funções e cuidar do domínio conjunto!`
+                  shortcut: r`Na Pareto($1,c$), $1 - F(x) = x^{-c}$; para o mínimo $Y_1$, basta multiplicar o expoente por $n$: $1 - F_{Y_1}(y) = y^{-nc}$!`
                 }
               }
             ]
@@ -1004,14 +1004,14 @@
               body: r`<p>Um resultado central em confiabilidade: se $X_1, \dots, X_n$ são independentes com $X_i \sim \text{Exp}(\lambda_i)$, então o mínimo $Y_1 = \min X_i$ satisfaz:</p>
               $$P(Y_1 > t) = \prod_{i=1}^n e^{-\lambda_i t} = e^{-(\lambda_1 + \dots + \lambda_n)t} \implies Y_1 \sim \text{Exp}(\lambda_1 + \dots + \lambda_n).$$`,
               intuition: r`Em um sistema em <strong>série</strong> (funciona somente enquanto todos os componentes funcionam), a taxa de falha total é a soma das taxas individuais — por isso a vida média diminui!`,
-              shortcut: r`<strong>Lei da Esperança Total:</strong> $E[Y] = E[E[Y \mid X]]$ — se $E[Y \mid X] = aX + b$, então $E[Y] = aE[X] + b$ imediatamente, sem integrar $f_{X,Y}$!`
+              shortcut: r`<strong>Mínimo de Exponenciais / Série:</strong> se $X_i \sim \text{Exp}(\lambda_i)$ são independentes, o mínimo $Y_1 = \min X_i$ é $\text{Exp}(\sum \lambda_i)$ com média $1/\sum \lambda_i$. Em $n$ iid $\text{Exp}(\lambda)$, a taxa vira $n\lambda$!`
             },
             example: {
-              title: 'Exemplo Guiado · Lei da Esperança Total (Torre)',
-              body: r`<p>Suponha $X \sim \text{Poisson}(\lambda)$ e, dado $X = x$, $Y \mid X=x \sim \text{Bin}(x,\; p)$.</p>
-              <p><strong>Passo 1 (Esperança condicional):</strong> $E[Y \mid X] = X \cdot p$.</p>
-              <p><strong>Passo 2 (Aplicar a Torre):</strong> $E[Y] = E[E[Y \mid X]] = E[pX] = p\,E[X]$.</p>
-              <p><strong>Passo 3 (Concluir):</strong> Como $E[X] = \lambda$, obtemos $E[Y] = \lambda p$ sem calcular $P(Y=y)$!</p>`
+              title: 'Exemplo Guiado · Sistema em Série com Exponenciais',
+              body: r`<p>Um equipamento tem dois módulos independentes em série com tempos de falha $X_1 \sim \text{Exp}(0{,}2)$ e $X_2 \sim \text{Exp}(0{,}3)$.</p>
+              <p><strong>Passo 1 (Evento de sobrevivência):</strong> O sistema funciona até o instante $t$ se ambos funcionarem: $\{T > t\} = \{X_1 > t\} \cap \{X_2 > t\}$.</p>
+              <p><strong>Passo 2 (Multiplicar por independência):</strong> $P(T > t) = e^{-0{,}2 t} \cdot e^{-0{,}3 t} = e^{-0{,}5 t}$ para $t > 0$.</p>
+              <p><strong>Passo 3 (Identificar modelo e média):</strong> Logo $T \sim \text{Exp}(0{,}5)$, e o tempo médio até a primeira falha é $E[T] = \frac{1}{0{,}5} = 2$ unidades de tempo.</p>`
             },
             fixations: [
               {
@@ -1032,12 +1032,12 @@
                 explanation: {
                   idea: r`O mínimo de exponenciais independentes permanece exponencial com taxa igual à soma das taxas.`,
                   steps: [
-                    r`<strong>Passo 1 (Esperança condicional):</strong> Dado $X=x$, $Y \mid X=x \sim U(0, x) \implies E[Y \mid X] = \frac{0 + X}{2} = \frac{X}{2}$.`,
-                    r`<strong>Passo 2 (Torre da Esperança):</strong> $E[Y] = E[E[Y \mid X]] = E\left[\frac{X}{2}\right] = \frac{1}{2}E[X]$.`,
-                    r`<strong>Passo 3 (Substituir $E[X]$):</strong> Como $X \sim U(0,1)$, $E[X] = \frac{1}{2} \implies E[Y] = \frac{1}{2}\cdot\frac{1}{2} = \frac{1}{4}$.`
+                    r`<strong>Passo 1 (Sobrevivência do mínimo):</strong> Para $y > 0$, $\{Y > y\} = \{\min(X_1, X_2) > y\} \iff \{X_1 > y \text{ e } X_2 > y\}$.`,
+                    r`<strong>Passo 2 (Multiplicar por independência):</strong> $P(Y > y) = P(X_1 > y)P(X_2 > y) = e^{-2y}\cdot e^{-5y} = e^{-(2+5)y} = e^{-7y}$.`,
+                    r`<strong>Passo 3 (Identificar modelo e média):</strong> Logo $Y \sim \text{Exp}(7)$, cuja média é $E[Y] = \frac{1}{7}$.`
                   ],
                   pitfalls: r`Não confunda $E[\min(X_1,X_2)]$ com $\min(E[X_1], E[X_2]) = 1/5$ — o mínimo aleatório tem média menor que ambos os componentes.`,
-                  shortcut: r`$Y \mid X \sim U(0, X) \implies E[Y] = \frac{1}{2}E[X] = \frac{1}{4}$ sem escrever nenhuma integral dupla!`
+                  shortcut: r`Mínimo de Exponenciais independentes soma as taxas: $\min(\text{Exp}(2), \text{Exp}(5)) \sim \text{Exp}(7)$, com média $1/7$!`
                 }
               },
               {
@@ -1064,7 +1064,7 @@
                     r`Vida esperada: $E[T] = \frac{1}{2/3} = 1{,}5$ horas.`
                   ],
                   pitfalls: r`$1 - (1 - e^{-t/3})^2$ seria para baterias em <strong>paralelo</strong> (basta uma funcionar).`,
-                  shortcut: r`Sempre que $Y \mid N \sim \text{Bin}(N, p)$, a Lei da Esperança Total dá $E[Y] = p E[N]$!`
+                  shortcut: r`Sistema em série = mínimo dos tempos de vida! Duas $\text{Exp}(1/3)$ em série viram $\text{Exp}(2/3)$, com média $3/2 = 1{,}5$.`
                 }
               }
             ]
@@ -1077,14 +1077,14 @@
               body: r`<p>Para $y_1 < y_n$, a densidade conjunta de $(Y_1, Y_n)$ em uma amostra iid de tamanho $n$ é:</p>
               $$f_{Y_1, Y_n}(y_1, y_n) = n(n-1)\, [F(y_n) - F(y_1)]^{n-2}\, f(y_1) f(y_n).$$`,
               intuition: r`Leitura combinatória da fórmula: $n$ escolhas para quem é o mínimo ($f(y_1)$), $(n-1)$ escolhas para quem é o máximo ($f(y_n)$), e as outras $n-2$ observações devem cair no intervalo $[y_1, y_n]$, cada uma com probabilidade $F(y_n)-F(y_1)$.`,
-              shortcut: r`<strong>Lei da Variância Total (EVA):</strong> $\text{Var}(Y) = E[\text{Var}(Y\mid X)] + \text{Var}(E[Y\mid X])$ — útil quando a variância condicional depende de $X$!`
+              shortcut: r`<strong>Conjunta de $(Y_1, Y_n)$ sem decorar:</strong> $1$ obs. em $y_1$, $1$ obs. em $y_n$, e as outras $n-2$ presas no meio $[y_1, y_n]$ $\implies n(n-1)[F(y_n)-F(y_1)]^{n-2}f(y_1)f(y_n)$ para $y_1 < y_n$!`
             },
             example: {
-              title: 'Exemplo Guiado · Variância Total na Mistura Binomial-Poisson',
-              body: r`<p>Continuando $X \sim \text{Poisson}(\lambda)$ e $Y \mid X \sim \text{Bin}(X, p)$:</p>
-              <p><strong>Passo 1 (Os dois blocos condicionais):</strong> $E[Y \mid X] = pX$ e $\text{Var}(Y \mid X) = p(1-p)X$.</p>
-              <p><strong>Passo 2 (Média da variância + Variância da média):</strong> $E[\text{Var}(Y\mid X)] = p(1-p)E[X] = \lambda p(1-p)$, e $\text{Var}(E[Y\mid X]) = \text{Var}(pX) = p^2\lambda$.</p>
-              <p><strong>Passo 3 (Somar — Lei EVA):</strong> $\text{Var}(Y) = \lambda p(1-p) + \lambda p^2 = \lambda p(1 - p + p) = \lambda p$!</p>`
+              title: 'Exemplo Guiado · Conjunta de (Y₁, Y₃) na U(0, 1)',
+              body: r`<p>Para $X_1, X_2, X_3 \stackrel{\text{iid}}{\sim} U(0,1)$ ($n = 3$, $F(x)=x$, $f(x)=1$), ache $f_{Y_1, Y_3}(y_1, y_3)$.</p>
+              <p><strong>Passo 1 (Identificar o expoente $n - 2$):</strong> Como $n = 3$, resta apenas $3 - 2 = 1$ observação entre $y_1$ e $y_3$.</p>
+              <p><strong>Passo 2 (Substituir na fórmula geral):</strong> $f_{Y_1, Y_3}(y_1, y_3) = 3\cdot 2\,[F(y_3) - F(y_1)]^{1}\,f(y_1)f(y_3) = 6(y_3 - y_1)$ para $0 < y_1 < y_3 < 1$.</p>
+              <p><strong>Passo 3 (Checar normalização):</strong> $\int_0^1 \int_{y_1}^1 6(y_3 - y_1)\,dy_3\,dy_1 = \int_0^1 3(1-y_1)^2\,dy_1 = 1$.</p>`
             },
             fixations: [
               {
@@ -1105,12 +1105,12 @@
                 explanation: {
                   idea: r`Como duas observações ocupam as posições $Y_1$ e $Y_5$, as outras $n-2$ precisam ficar entre $y_1$ e $y_5$.`,
                   steps: [
-                    r`<strong>Passo 1 (Identificar os termos da Lei EVA):</strong> $\text{Var}(Y) = E[\text{Var}(Y\mid X)] + \text{Var}(E[Y\mid X])$.`,
-                    r`<strong>Passo 2 (Substituir $E[Y\mid X] = X/2$ e $\text{Var}(Y\mid X) = X^2/12$):</strong> Para $X \sim U(0,1)$, $E[X^2] = \frac{1}{3}$ e $\text{Var}(X) = \frac{1}{12}$.`,
-                    r`<strong>Passo 3 (Somar):</strong> $\text{Var}(Y) = \frac{1}{12}\cdot\frac{1}{3} + \frac{1}{4}\cdot\frac{1}{12} = \frac{1}{36} + \frac{1}{48} = \frac{4 + 3}{144} = \frac{7}{144}$.`
+                    r`<strong>Passo 1 (Contar as posições fixadas):</strong> Na fórmula da conjunta $(Y_1, Y_n)$, uma observação assume o mínimo $y_1$ e outra assume o máximo $y_n$.`,
+                    r`<strong>Passo 2 (Calcular $n - 2$):</strong> As restantes $n - 2$ observações precisam cair no intervalo $(y_1, y_n)$, cada uma com probabilidade $[F(y_n) - F(y_1)]$. Para $n = 5$, o expoente é $5 - 2 = 3$.`,
+                    r`<strong>Passo 3 (Fórmula resultante):</strong> $f_{Y_1, Y_5}(y_1, y_5) = 5\cdot 4\,[F(y_5) - F(y_1)]^3 f(y_1)f(y_5) = 20\,[F(y_5)-F(y_1)]^3 f(y_1)f(y_5)$.`
                   ],
                   pitfalls: r`Usar $n-1 = 4$ confundiria a conjunta com a fórmula marginal de $Y_1$ ou $Y_n$.`,
-                  shortcut: r`Nunca esqueça o 2º termo $\text{Var}(E[Y\mid X])$ na variância total — senão subestima a variabilidade real!`
+                  shortcut: r`Em $f_{Y_1, Y_n}(y_1, y_n)$, o expoente de $[F(y_n)-F(y_1)]$ é sempre $n - 2$ (as $n-2$ observações do meio)!`
                 }
               },
               {
@@ -1135,7 +1135,7 @@
                     r`$E[R] = E[Y_3] - E[Y_1] = \frac{3}{4} - \frac{1}{4} = \frac{1}{2}$.`
                   ],
                   pitfalls: r`Não confunda esperança (linearidade vale sempre) com variância (onde dependência exige covariância).`,
-                  shortcut: r`Se $E[Y \mid X]$ é constante (não depende de $X$), então $\text{Var}(E[Y\mid X]) = 0$!`
+                  shortcut: r`Linearidade da esperança sempre vale mesmo com dependência: $E[Y_3 - Y_1] = E[Y_3] - E[Y_1] = 3/4 - 1/4 = 1/2$ direto!`
                 }
               }
             ]
@@ -1171,7 +1171,7 @@
                     r`$f(y_1, y_n) = n(n-1)\left(\frac{y_n - y_1}{b-a}\right)^{n-2}\frac{1}{(b-a)^2} = \frac{n(n-1)}{(b-a)^n}(y_n - y_1)^{n-2}$ (para $n=3$, dá $\frac{6}{(b-a)^3}(y_3-y_1)$).`
                   ],
                   pitfalls: r`Esquecer os dois fatores $(b-a)$ vindos de $f(y_1)f(y_n)$ deixa o expoente errado em $(b-a)^{n-2}$.`,
-                  shortcut: r`No cone $-x < y < x$ ($0 < x < 1$), o comprimento da fatia vertical em $x$ é $x - (-x) = 2x$, logo $f_X(x) = 2x$ (e $c=1$)!`
+                  shortcut: r`Na $U(a,b)$, $f(x) = \frac{1}{b-a}$ aparece $2$ vezes e $F(y_n)-F(y_1) = \frac{y_n-y_1}{b-a}$ aparece $n-2$ vezes, somando $(b-a)^n$ no denominador!`
                 }
               },
               {
@@ -1196,7 +1196,7 @@
                     r`Por simetria ($1 - X_i \sim U(0,1)$), $E[Y_1] = 1 - E[Y_n] = \frac{1}{n+1}$.`
                   ],
                   pitfalls: r`Confundir o denominador $n+1$ com $n$ daria $E[Y_n] = 1$, o que é impossível para $Y_n < 1$ quase certamente.`,
-                  shortcut: r`Simetria em $(-x, x)$ garante $E[Y \mid X=x] = 0$ na hora!`
+                  shortcut: r`Regra de ouro da $U(0,1)$: as $n$ estatísticas de ordem dividem $[0,1]$ em $n+1$ fatias iguais, logo $E[Y_k] = \frac{k}{n+1}$ ($Y_1 \to \frac{1}{n+1}$, $Y_n \to \frac{n}{n+1}$).`
                 }
               },
               {
@@ -1221,7 +1221,7 @@
                     r`Subtraindo $E[Y_1]E[Y_n] = \frac{n}{(n+1)^2}$: $\frac{(n+1)^2 - n(n+2)}{(n+1)^2(n+2)} = \frac{n^2+2n+1 - n^2-2n}{(n+1)^2(n+2)} = \frac{1}{(n+1)^2(n+2)} > 0$.`
                   ],
                   pitfalls: r`A covariância é positiva (embora vá a $0$ como $O(1/n^3)$): se o mínimo $Y_1$ cresce, ele empurra o máximo $Y_n$ para cima (já que $Y_n > Y_1$).`,
-                  shortcut: r`$-x < y < x$ lido em termos de $x$ é simplesmente $x > |y| \implies \int_{|y|}^1 1\,dx = 1 - |y|$!`
+                  shortcut: r`$\text{Cov}(Y_1, Y_n) = E[Y_1 Y_n] - E[Y_1]E[Y_n] > 0$: quando o mínimo sobe, ele empurra o máximo para cima!`
                 }
               }
             ]
@@ -1245,14 +1245,14 @@
             concept: {
               body: r`<p>Definimos $f(y|x) = \frac{f(x,y)}{f_X(x)}$ (para $f_X(x) > 0$). Ao fixar $x$, olhe <strong>apenas</strong> para os termos que dependem de $y$ e para os novos limites de $y$: você quase sempre reconhece um modelo conhecido sem precisar decorar fórmulas extras.</p>`,
               intuition: r`Fixar $X=x$ transforma $x$ em uma constante numérica qualquer. Tudo que só depende de $x$ faz parte da constante normalizadora da condicional!`,
-              shortcut: r`<strong>Checagem de $\text{Cov}(X,Y)$:</strong> $\text{Cov}(aX+b,\; cY+d) = ac\,\text{Cov}(X,Y)$ (constantes aditivas $b, d$ desaparecem!).`
+              shortcut: r`<strong>Condicional em 1 olho:</strong> ao fixar $x$ em $f(y|x) = f(x,y)/f_X(x)$, trate $x$ como constante! Tudo que só tem $x$ cancela ou vira constante normalizadora de $y$ nos limites do suporte.`
             },
             example: {
-              title: 'Exemplo Guiado · Covariância com Transformação Linear',
-              body: r`<p>Dados $\text{Var}(X)=4$, $\text{Var}(Y)=9$ e $\text{Cov}(X,Y) = -3$, calcule $\text{Cov}(2X + 5,\; 3Y - 1)$ e $\rho_{X,Y}$.</p>
-              <p><strong>Passo 1 (Linearidade da covariância):</strong> As constantes aditivas $+5$ e $-1$ somem; os fatores multiplicam: $\text{Cov}(2X+5, 3Y-1) = 2\cdot 3\cdot \text{Cov}(X,Y) = 6(-3) = -18$.</p>
-              <p><strong>Passo 2 (Desvios padrão):</strong> $\sigma_X = \sqrt{4} = 2$ e $\sigma_Y = \sqrt{9} = 3$.</p>
-              <p><strong>Passo 3 (Correlação):</strong> $\rho_{X,Y} = \frac{\text{Cov}(X,Y)}{\sigma_X \sigma_Y} = \frac{-3}{2\cdot 3} = -0{,}5$.</p>`
+              title: 'Exemplo Guiado · Condicional Contínua em Triângulo',
+              body: r`<p>Seja $(X,Y)$ uniforme no triângulo $0 < y < x < 1$ ($f(x,y) = 2$).</p>
+              <p><strong>Passo 1 (Marginal de $X$):</strong> Para $x \in (0,1)$ fixo, $y$ varia de $0$ até $x$, logo $f_X(x) = \int_0^x 2\,dy = 2x$.</p>
+              <p><strong>Passo 2 (Dividir conjunta pela marginal):</strong> $f_{Y|X}(y \mid x) = \frac{f(x,y)}{f_X(x)} = \frac{2}{2x} = \frac{1}{x}$ para $0 < y < x$.</p>
+              <p><strong>Passo 3 (Reconhecer):</strong> Como não depende de $y$, $Y \mid X=x \sim U(0, x)$ (logo $E[Y \mid X=x] = x/2$).</p>`
             },
             fixations: [
               {
@@ -1277,7 +1277,7 @@
                     r`$f(y|x) = \frac{1/x}{1} = \frac{1}{x}$ para $0 \le y \le x$, que é a densidade de $U(0,x)$.`
                   ],
                   pitfalls: r`Não diga $U(0,1)$! O limite superior de $y$ é $x$, então a distribuição condicional muda conforme $x$.`,
-                  shortcut: r`Para variáveis discretas simples, use sempre $\text{Cov}(X,Y) = E[XY] - E[X]E[Y]$!`
+                  shortcut: r`Se $f(y|x) = 1/x$ em $0 \le y \le x$, é constante em $y$ no intervalo $[0,x]$, logo $Y \mid X=x \sim U(0,x)$ na hora!`
                 }
               },
               {
@@ -1299,12 +1299,12 @@
                 explanation: {
                   idea: r`Dividimos a conjunta pela marginal e mantemos a desigualdade $y \ge x$ que define o suporte condicional.`,
                   steps: [
-                    r`<strong>Passo 1 (Aplicar propriedades da Covariância):</strong> As constantes $+5$ e $-1$ não alteram a dispersão nem a covariância.`,
-                    r`<strong>Passo 2 (Multiplicar os coeficientes):</strong> $\text{Cov}(2X + 5,\; -3Y - 1) = (2)(-3)\text{Cov}(X,Y) = -6\text{Cov}(X,Y)$.`,
-                    r`<strong>Passo 3 (Substituir $\text{Cov}(X,Y) = -2$):</strong> $-6(-2) = +12$.`
+                    r`<strong>Passo 1 (Dividir pela marginal):</strong> Para $0 \le x \le y$, fazemos $f(y|x) = \frac{f(x,y)}{f_X(x)} = \frac{\lambda^2 e^{-\lambda y}}{\lambda e^{-\lambda x}}$.`,
+                    r`<strong>Passo 2 (Simplificar o expoente):</strong> Cancelando um $\lambda$ e usando $e^{-\lambda y}/e^{-\lambda x} = e^{-\lambda(y-x)}$, obtemos $f(y|x) = \lambda e^{-\lambda(y-x)}$ para $y \ge x$.`,
+                    r`<strong>Passo 3 (Interpretação):</strong> Isso significa que $Y - x \mid (X=x) \sim \text{Exp}(\lambda)$ — é a Exponencial($\lambda$) deslocada a partir de $x$.`
                   ],
                   pitfalls: r`Escrever $y \ge 0$ em vez de $y \ge x$ faria a integral em $y$ dar $e^{\lambda x} > 1$.`,
-                  shortcut: r`Constantes aditivas somem; multiplique os dois coeficientes angulares ($2 \times (-3) = -6$) pela covariância original!`
+                  shortcut: r`Em $f(x,y) = \lambda^2 e^{-\lambda y}$ ($0 \le x \le y$), dividir por $\lambda e^{-\lambda x}$ dá $\lambda e^{-\lambda(y-x)}$: falta de memória da Exponencial!`
                 }
               }
             ]
@@ -1320,7 +1320,7 @@
                 <li><strong>Condicional dada a soma</strong>: se $X_1, X_2 \stackrel{\text{iid}}{\sim} \text{Geo}(p)$ em $\{0,1,\dots\}$, então $X_1 \mid (X_1+X_2=k) \sim \text{Uniforme Discreta em } \{0,\dots,k\}$.</li>
               </ul>`,
               intuition: r`No afinamento de Poisson, o total aleatório $Y$ de ocorrências é filtrado por moedas independentes de probabilidade $p$, produzindo um novo processo de Poisson de taxa $\lambda p$.`,
-              shortcut: r`<strong>Sinal de $\rho$ sem conta:</strong> se o suporte inclina para cima ($Y \approx X$), $\rho > 0$; se inclina para baixo ($X+Y=1$), $\rho < 0$; se é simétrico em torno dos eixos (círculo $x^2+y^2\le 1$), $\text{Cov}=0$!`
+              shortcut: r`<strong>Afinamento de Poisson:</strong> $Y \sim \text{Poisson}(\lambda)$ filtrado com probabilidade $p$ gera $X \sim \text{Poisson}(\lambda p)$ e $Y - X \sim \text{Poisson}(\lambda(1-p))$ <strong>independentes</strong>!`
             },
             visualizer: { type: 'region2d', preset: 'q9_l2' },
             example: {
@@ -1347,12 +1347,12 @@
                 explanation: {
                   idea: r`Como o total $Y$ não é fixo em $60$ (é aleatório $\text{Poisson}(60)$), $X$ não é Binomial — $X$ segue outra Poisson com taxa multiplicada por $p$.`,
                   steps: [
-                    r`<strong>Passo 1 (Simetria):</strong> Como $(X,Y)$ é uniforme no disco $x^2 + y^2 \le 1$, trocar $x \to -x$ mantém a região e a densidade inalteradas, logo $E[X] = 0$ e $E[Y] = 0$.`,
-                    r`<strong>Passo 2 (Calcular $E[XY]$):</strong> Pela mesma simetria $x \to -x$ (com $y$ fixo), os produtos $(+x)y$ e $(-x)y$ cancelam exatamente: $E[XY] = 0$.`,
-                    r`<strong>Passo 3 (Conclusão):</strong> $\text{Cov}(X,Y) = 0 - 0\cdot 0 = 0$. Mas como $x^2+y^2 \le 1$ NÃO é um retângulo, $X$ e $Y$ NÃO são independentes!`
+                    r`<strong>Passo 1 (Identificar parâmetros do afinamento):</strong> O total de passas é aleatório $Y \sim \text{Poisson}(\lambda = 60)$, e cada passa vai para a sua fatia com probabilidade $p = 1/2$.`,
+                    r`<strong>Passo 2 (Aplicar o Afinamento de Poisson):</strong> Pelo teorema do afinamento, o número $X$ de passas na fatia segue $X \sim \text{Poisson}(\lambda p) = \text{Poisson}(60 \cdot 1/2) = \text{Poisson}(30)$.`,
+                    r`<strong>Passo 3 (Esperança):</strong> Como a média da Poisson é o próprio parâmetro, $E[X] = 30$ passas.`
                   ],
                   pitfalls: r`Marcar $\text{Bin}(60, 1/2)$ confunde a média $\lambda=60$ com um número fixo $n=60$ de passas.`,
-                  shortcut: r`Círculo unitário $x^2+y^2 \le 1$ = o contraexemplo clássico de $\text{Cov}=0$ sem independência!`
+                  shortcut: r`Afinamento de Poisson: $Y \sim \text{Poisson}(60)$ com seleção $p=1/2 \implies X \sim \text{Poisson}(30)$ direto, sem somatório!`
                 }
               },
               {
@@ -1379,7 +1379,7 @@
                     r`Dividindo, $P(X_1=j \mid X_1+X_2=k) = \frac{1}{k+1}$, logo $E[X_1 \mid X_1+X_2=k] = \frac{k}{2}$.`
                   ],
                   pitfalls: r`Contar de $1$ a $k$ em vez de $0$ a $k$ daria $1/k$ em vez de $1/(k+1)$ — sempre cheque o suporte $\{0,1,\dots\}$.`,
-                  shortcut: r`Correlação $|\rho| = 1$ ocorre se e somente se $Y = aX + b$ (relação linear quase certa)!`
+                  shortcut: r`Duas Geométricas($p$) iid condicionadas na soma $X_1+X_2 = k$: a conjunta não depende de $X_1$, logo $X_1 \mid (X_1+X_2=k)$ é Uniforme em $\{0,\dots,k\}$!`
                 }
               }
             ]
@@ -1393,7 +1393,7 @@
               $$E[Y] = E\big[E[Y|X]\big] \qquad \text{e} \qquad \text{Var}(Y) = E\big[\text{Var}(Y|X)\big] + \text{Var}\big(E[Y|X]\big).$$
               <p>E para qualquer par com relação linear exata $\text{Var}(aX+bY) = 0$, a correlação assume o extremo $|\rho_{X,Y}| = 1$.</p>`,
               intuition: r`Na <strong>Fórmula EVA</strong>, a variância total é a média das variâncias internas ($E[\text{Var}]$) mais a variância entre as médias condicionais ($\text{Var}(E)$).`,
-              shortcut: r`<strong>Multinormal em 1 frase:</strong> na Normal Multivariada, independência é EQUIVALENTE a $\text{Cov}(X_i, X_j) = 0$ (e toda combinação linear continua Normal!).`
+              shortcut: r`<strong>Torre & EVA em modelos de 2 etapas:</strong> $E[Y] = E[E[Y|X]]$ e $\text{Var}(Y) = E[\text{Var}(Y|X)] + \text{Var}(E[Y|X])$. Em $U(0, X)$, já use $E[Y|X] = X/2$ e $\text{Var}(Y|X) = X^2/12$ direto!`
             },
             example: {
               title: 'Exemplo Guiado · Combinação Linear na Normal Bivariada',
@@ -1421,12 +1421,11 @@
                 explanation: {
                   idea: r`Variância nula significa variável constante; logo $Y = -X + c$ é uma reta perfeita com inclinação negativa.`,
                   steps: [
-                    r`<strong>Passo 1 (Média):</strong> $E[2X - Y] = 2E[X] - E[Y] = 2(1) - 3 = -1$.`,
-                    r`<strong>Passo 2 (Variância com covariância):</strong> $\text{Var}(2X - Y) = 2^2\text{Var}(X) + (-1)^2\text{Var}(Y) + 2(2)(-1)\text{Cov}(X,Y)$.`,
-                    r`<strong>Passo 3 (Substituir):</strong> $4(4) + 1(9) - 4(2) = 16 + 9 - 8 = 17 \implies 2X - Y \sim N(-1,\; 17)$.`
+                    r`<strong>Passo 1 (Variância zero = constante q.c.):</strong> Se $\text{Var}(X + Y) = 0$, então $X + Y = c$ quase certamente, isto é, $Y = -X + c$.`,
+                    r`<strong>Passo 2 (Sinal da correlação linear):</strong> Como $Y = aX + c$ é uma relação linear perfeita com inclinação negativa ($a = -1 < 0$), o coeficiente de correlação é $\rho_{X,Y} = -1$.`
                   ],
                   pitfalls: r`Não confunda $\text{Var}(X+Y)=0$ (relação negativa perfeita, $\rho=-1$) com $\text{Var}(X-Y)=0$ ($\rho=+1$).`,
-                  shortcut: r`Em $\text{Var}(aX + bY)$, o termo cruzado é sempre $+2ab\,\text{Cov}(X,Y)$ (aqui $2(2)(-1) = -4$)!`
+                  shortcut: r`$\text{Var}(X+Y) = 0 \implies Y = -X + c$ (reta decrescente perfeita) $\implies \rho_{X,Y} = -1$ imediato!`
                 }
               },
               {
@@ -1453,7 +1452,7 @@
                     r`Como $Y \sim N(0,4)$, $E[Y]=0$ e $E[Y^2] = 4$, logo $4a = 2 \implies a = 1/2$.`
                   ],
                   pitfalls: r`Na notação $N(0, 4)$, o segundo parâmetro já é a variância $\sigma^2 = 4$ (não precisa elevar $4$ ao quadrado!).`,
-                  shortcut: r`Na Normal Multivariada, não-correlacionado ($\rho = 0$) É equivalente a independente!`
+                  shortcut: r`Use a Torre duas vezes: $E[X] = aE[Y] + b$ dá $b$ (pois $E[Y]=0$), e $E[XY] = aE[Y^2] + bE[Y]$ dá $a$!`
                 }
               }
             ]
@@ -1490,7 +1489,7 @@
                     r`Multiplicando: $f(x,y) = \frac{1}{2x}$ no cone $|y| < x < 1$.`
                   ],
                   pitfalls: r`Usar $1/x$ em vez de $1/(2x)$ esquece que o intervalo $(-x, x)$ vai de $-x$ até $+x$, tendo largura $2x$.`,
-                  shortcut: r`Se $E[XY] = E[X]E[Y]$ (ou $E[X]=E[Y]=0$ e $E[XY]=0$), então $\text{Cov}(X,Y) = 0$ na hora!`
+                  shortcut: r`Regra do produto em 2 etapas: multiplique $f_X(x)$ por $f_{Y|X}(y|x)$ e copie o suporte $|y| < x < 1$!`
                 }
               },
               {
@@ -1516,7 +1515,7 @@
                     r`Como $\ln 1 = 0$, obtemos $f_Y(y) = -\frac{1}{2}\ln|y|$ para $y \in (-1,1)\setminus\{0\}$.`
                   ],
                   pitfalls: r`Integrar de $y$ até $1$ (sem módulo) falharia quando $y < 0$, onde $\ln y$ nem é real!`,
-                  shortcut: r`Em $Y = X^2$ com $X$ simétrica em torno de $0$: $E[X^3] = 0 = E[X]E[X^2]$, logo $\text{Cov}=0$, mas $Y$ é função determinística de $X$!`
+                  shortcut: r`Na fatia horizontal em $|y| < x < 1$, fixe $y$: o $x$ sempre começa em $|y|$ e vai até $1$, dando $\int_{|y|}^1 \frac{1}{2x}dx = -\frac{1}{2}\ln|y|$.`
                 }
               },
               {
@@ -1542,7 +1541,7 @@
                     r`O suporte válido é $|y| < x < 1$.`
                   ],
                   pitfalls: r`Achar que $-x\ln|y|$ é negativo é um engano: para $0 < |y| < 1$, $\ln|y|$ é negativo, então $-\ln|y| > 0$.`,
-                  shortcut: r`$P(X=1, Y=0) = 0 \neq P(X=1)P(Y=0)$ prova dependência em 1 linha!`
+                  shortcut: r`Divida $f(x,y) = \frac{1}{2x}$ por $f_Y(y) = -\frac{1}{2}\ln|y|$: os $1/2$ cancelam e sobra $\frac{1}{-x\ln|y|}$ em $|y| < x < 1$.`
                 }
               }
             ]
@@ -1572,11 +1571,11 @@
                 explanation: {
                   idea: r`Com $X=x$ fixado, o experimento reduz-se a $n$ lançamentos independentes com probabilidade fixa $x$.`,
                   steps: [
-                    r`<strong>Passo 1 (Escrever os 2 casos):</strong> Para $j \in \{1, 2\}$, temos $E[X_j] = 0$ (por simetria de $Z$) e $X_j^2 = Z^2$ (pois $W^2 = (\pm 1)^2 = 1$).`,
-                    r`<strong>Passo 2 (Verificar a função de distribuição):</strong> Para todo $t$, $P(WZ \le t) = \frac{1}{2}P(Z \le t) + \frac{1}{2}P(-Z \le t) = P(Z \le t)$ (pois $-Z \sim Z$). Logo $X_1 \sim N(0,1)$ e $X_2 \sim N(0,1)$.`
+                    r`<strong>Passo 1 (Condicional dado $X = x$):</strong> Fixado o viés $X = x$ da moeda, os $n$ lançamentos são Bernoulli($x$) independentes, logo $Y \mid (X = x) \sim \text{Bin}(n, x)$.`,
+                    r`<strong>Passo 2 (Média e variância condicionais):</strong> Usando as fórmulas da Binomial($n, p$) com $p = X$, obtemos $E[Y \mid X] = nX$ e $\text{Var}(Y \mid X) = nX(1 - X)$.`
                   ],
                   pitfalls: r`Substituir $x$ por $1/2$ logo de início destrói o termo $\text{Var}(E[Y|X])$ na variância total!`,
-                  shortcut: r`Multiplicar $Z \sim N(0,1)$ por sinal aleatório $\pm 1$ independente preserva a distribuição $N(0,1)$!`
+                  shortcut: r`Moeda com viés aleatório $X=x$: fixado $x$, $n$ jogadas viram $\text{Bin}(n, x)$, com $E[Y|X]=nX$ e $\text{Var}(Y|X)=nX(1-X)$!`
                 }
               },
               {
@@ -1597,12 +1596,11 @@
                 explanation: {
                   idea: r`A Lei da Torre calcula a média incondicional tirando a esperança da média condicional.`,
                   steps: [
-                    r`<strong>Passo 1 (Calcular $E[X_1 X_2]$):</strong> $X_1 X_2 = (W Z)\cdot Z = W Z^2$.`,
-                    r`<strong>Passo 2 (Usar independência $W \perp Z$):</strong> $E[W Z^2] = E[W]\cdot E[Z^2] = 0 \cdot 1 = 0$.`,
-                    r`<strong>Passo 3 (Covariância):</strong> Como $E[X_1] = E[X_2] = 0$, $\text{Cov}(X_1, X_2) = 0 - 0\cdot 0 = 0$.`
+                    r`<strong>Passo 1 (Aplicar a Lei da Torre):</strong> Substituímos $E[Y \mid X] = nX$ na identidade $E[Y] = E[E[Y \mid X]] = E[nX] = nE[X]$.`,
+                    r`<strong>Passo 2 (Esperança de $X \sim U(0,1)$):</strong> Como $E[X] = \frac{0+1}{2} = \frac{1}{2}$, resulta $E[Y] = n \cdot \frac{1}{2} = \frac{n}{2}$.`
                   ],
                   pitfalls: r`Embora a média $n/2$ coincida com uma moeda honesta fixa, a variância será bem maior por causa da aleatoriedade de $X$.`,
-                  shortcut: r`$W$ tem média $0$ e é independente de $Z^2$, então $E[WZ^2] = 0$ instantaneamente!`
+                  shortcut: r`Pela Torre, $E[Y] = E[nX] = nE[X]$; para $X \sim U(0,1)$, $E[X] = 1/2 \implies E[Y] = n/2$.`
                 }
               },
               {
@@ -1628,7 +1626,7 @@
                     r`Somando: $\text{Var}(Y) = \frac{2n + n^2}{12} = \frac{n(n+2)}{12}$.`
                   ],
                   pitfalls: r`Esquecer $\text{Var}(E[Y|X])$ ou esquecer de elevar $n$ ao quadrado em $\text{Var}(nX) = n^2\text{Var}(X)$ são erros frequentes.`,
-                  shortcut: r`Se $(X_1, X_2)$ fosse Normal Bivariada, $X_1 + X_2$ teria de ser Normal contínua — jamais teria $P(X_1+X_2=0) = 1/2$!`
+                  shortcut: r`Na Fórmula EVA, lembre de usar $E[X^2] = 1/3$ (e não $E[X]^2 = 1/4$!) ao calcular $E[X(1-X)] = 1/2 - 1/3 = 1/6$.`
                 }
               }
             ]
@@ -1662,7 +1660,7 @@
                     r`Comparando com $\lambda e^{-\lambda x}$, vemos que a taxa é $\lambda = 1/y$, logo $E[X|Y=y] = 1/(1/y) = y$.`
                   ],
                   pitfalls: r`Confundir parâmetro de escala ($y$, que é a média) com parâmetro de taxa ($1/y$) invertendo $E[X|Y]$ para $1/Y$.`,
-                  shortcut: r`Use $\text{Var}(X+Y) = \text{Var}(X) + \text{Var}(Y) + 2\text{Cov}(X,Y)$ e $\text{Var}(X-Y) = \text{Var}(X) + \text{Var}(Y) - 2\text{Cov}(X,Y)$!`
+                  shortcut: r`Em $f(x,y) = \frac{1}{y}e^{-x/y - y}$ dividido por $e^{-y}$, o $e^{-y}$ cancela e sobra $\frac{1}{y}e^{-x/y}$, que é $\text{Exp}(\text{taxa}=1/y)$ de média $y$!`
                 }
               },
               {
@@ -1687,7 +1685,7 @@
                     r`Para $Y \sim \text{Exp}(1)$, $E[Y]=1$ e $\text{Var}(Y)=1$, logo $E[Y^2] = 1 + 1^2 = 2$.`
                   ],
                   pitfalls: r`Assumir $E[XY] = E[X]E[Y]$ é errado porque $X$ e $Y$ não são independentes.`,
-                  shortcut: r`$\text{Cov}(X+Y, X-Y) = \text{Var}(X) - \text{Var}(Y)$: só zera quando $\text{Var}(X) = \text{Var}(Y)$!`
+                  shortcut: r`Para $E[XY]$, puxe $Y$ para fora da esperança condicional: $E[XY] = E[Y \cdot E[X|Y]] = E[Y^2] = 2$ (pois $Y \sim \text{Exp}(1)$ tem $E[Y^2]=2$)!`
                 }
               },
               {
@@ -1712,7 +1710,7 @@
                     r`Portanto $X$ e $Y$ têm correlação positiva (não são não-correlacionadas) e, consequentemente, também não são independentes.`
                   ],
                   pitfalls: r`Cuidado com a dupla negativa: "não são não-correlacionadas" significa que elas SÃO correlacionadas.`,
-                  shortcut: r`Para Normais iid, $X+Y$ e $X-Y$ são sempre independentes (base do teste $t$, onde $\bar{X} \perp S^2$)!`
+                  shortcut: r`Se $\text{Cov}(X,Y) = E[XY] - E[X]E[Y] = 2 - 1\cdot 1 = 1 \neq 0$, já estão correlacionadas e NÃO são independentes!`
                 }
               }
             ]
@@ -1741,7 +1739,7 @@
                 <li>Se $X \perp Y$, então $\varphi_{X+Y}(t) = \varphi_X(t)\varphi_Y(t)$ (produto de FCs válidas é sempre uma FC válida!).</li>
               </ul>`,
               intuition: r`Antes de tentar identificar a distribuição, faça o teste rápido em $t=0$ e em $t \to \pm\infty$: se $\varphi(0) \neq 1$ ou $|\varphi(t)| > 1$ em algum ponto, descarte na hora!`,
-              shortcut: r`<strong>Assinatura da Função Característica $\varphi(t)$:</strong> $\varphi(t) = E[e^{itX}]$ existe SEMPRE (mesmo na Cauchy: $e^{-|t|}$!), com $\varphi(0)=1$ e $|\varphi(t)|\le 1$.`
+              shortcut: r`<strong>Teste rápido de Função Característica:</strong> toda FC válida tem obrigatoriamente $\varphi(0) = 1$, $|\varphi(t)| \le 1$ e $\varphi(-t) = \overline{\varphi(t)}$; além disso, soma de independentes vira produto $\varphi_X(t)\varphi_Y(t)$.`
             },
             example: {
               title: 'Exemplo Guiado · Função Característica da Uniforme U(-a, a)',
@@ -1773,7 +1771,7 @@
                     r`Todas as outras valem $1$ em $t=0$ (sendo respectivamente $N(0,1)$, constante $-a$, e Rademacher $\pm 1$).`
                   ],
                   pitfalls: r`Não confunda $-1 + \frac{\lambda}{\lambda - it}$ com $\frac{\lambda}{\lambda - it}$ (que é a FC válida da $\text{Exp}(\lambda)$).`,
-                  shortcut: r`Função Característica $\varphi_X(t) = E[e^{itX}]$ tem $|e^{itX}| = 1$ sempre, portanto existe para TODA VA (inclusive Cauchy)!`
+                  shortcut: r`Primeiro filtro em qualquer questão de Função Característica: teste $t = 0$! Se $\varphi(0) \neq 1$, descarte na hora.`
                 }
               },
               {
@@ -1801,7 +1799,7 @@
                     r`(iv) Em $t=0$ vale $0 \neq 1$ (inválida).`
                   ],
                   pitfalls: r`Em (i), esquecer de testar valores negativos de $t$ ($t < 0$) faz parecer que $e^{-t/2} \le 1$ sempre.`,
-                  shortcut: r`Inversão de sinal: $\varphi_{-X}(t) = \varphi_X(-t) = \overline{\varphi_X(t)}$. Se $X$ é simétrica, $\varphi_X(t)$ é puramente REAL!`
+                  shortcut: r`Descarte $e^{-t/2}$ (explode para $t < 0$, viola $|\varphi(t)| \le 1$) e $-1 + \frac{\lambda}{\lambda-it}$ (dá $\varphi(0)=0 \neq 1$).`
                 }
               }
             ]
@@ -1814,7 +1812,7 @@
               body: r`<p>Se $\varphi_X(t) = \sum_k p_k e^{it x_k}$, pelo Teorema da Unicidade identificamos diretamente os pesos $p_k$ nos pontos $x_k$ (usando $\cos(at) = \frac{e^{iat}+e^{-iat}}{2}$).</p>
               <p>Se $E[|X|^k] < \infty$, os momentos saem derivando na origem: $E[X^k] = \frac{\varphi_X^{(k)}(0)}{i^k}$.</p>`,
               intuition: r`Para momentos de ordem 3 e 4 da Normal $N(\mu,\sigma^2)$, muitas vezes é mais rápido escrever $X = \mu + \sigma Z$ com $Z \sim N(0,1)$ (onde $E[Z]=E[Z^3]=0, E[Z^2]=1, E[Z^4]=3$) do que derivar $\varphi_X(t)$ quatro vezes!`,
-              shortcut: r`<strong>Convolução via $\varphi(t)$:</strong> soma de independentes vira PRODUTO de $\varphi(t)$; para Cauchy($\theta, \gamma$), a média $\bar{X}_n$ tem EXATAMENTE a mesma distribuição de $X_1$!`
+              shortcut: r`<strong>Inversão discreta por Euler:</strong> troque $\cos(at) = \frac{1}{2}e^{iat} + \frac{1}{2}e^{-iat}$ e $\sin(at) = \frac{1}{2i}(e^{iat} - e^{-iat})$; os coeficientes de $e^{it x_k}$ são exatamente $P(X = x_k)$!`
             },
             example: {
               title: 'Exemplo Guiado · Média Amostral da Cauchy(0, 1)',
@@ -1846,7 +1844,7 @@
                     r`Comparando com $\sum p_k e^{it x_k}$: $X \in \{-2, 0, 2\}$ com probabilidades $(1/4, 1/2, 1/4)$.`
                   ],
                   pitfalls: r`Usar $\cos^2 t = \frac{1+\cos(2t)}{2}$ também funciona! Mas se esquecer o fator $2$ no argumento, erra o suporte para $\{-1,0,1\}$.`,
-                  shortcut: r`Para $X_1, X_2 \sim \text{Exp}(\lambda)$ iid, o produto dá $\left(\frac{\lambda}{\lambda - it}\right)^2$, que é a F.C. da $\text{Gama}(2, \lambda)$!`
+                  shortcut: r`Viu $\cos^2 t$ na FC? Use $\cos^2 t = \frac{1+\cos(2t)}{2} = \frac{1}{4}e^{-2it} + \frac{1}{2} + \frac{1}{4}e^{2it}$ e leia direto $P(X=\pm 2)=1/4, P(X=0)=1/2$!`
                 }
               },
               {
@@ -1873,7 +1871,7 @@
                     r`$E[X^4] = \mu^4 + 6\mu^2\sigma^2 + 3\sigma^4$.`
                   ],
                   pitfalls: r`Esquecer o termo misto $6\mu^2\sigma^2$ (como se $E[(\mu+\sigma Z)^4] = \mu^4 + \sigma^4 E[Z^4]$) só funcionaria se $\mu = 0$.`,
-                  shortcut: r`Cauchy é estável com índice $1$: a média $\bar{X}_n$ tem $\varphi(t) = (e^{-|t/n|})^n = e^{-|t|}$, exatamente igual a $X_1$!`
+                  shortcut: r`Para $E[X^4]$ de $N(\mu, \sigma^2)$, escreva $X = \mu + \sigma Z$ e use $(a+b)^4$ com $E[Z]=E[Z^3]=0$, $E[Z^2]=1$, $E[Z^4]=3$!`
                 }
               }
             ]
@@ -1890,7 +1888,7 @@
                 <li>$\bar{X}_n$ tem a mesma distribuição $\text{Cauchy}(0,1)$ para todo $n$, logo não obedece à Lei dos Grandes Números.</li>
               </ul>`,
               warning: r`Em $t=0$, $e^{-|t|}$ tem um "bico" (derivada lateral $+1$ à esquerda e $-1$ à direita), logo $\varphi'(0)$ não existe — reflexo de que $E[|X|] = \infty$.`,
-              shortcut: r`<strong>Momentos por $\varphi(t)$:</strong> $E[X^k] = \frac{\varphi^{(k)}(0)}{i^k}$, lembrando que $i^1 = i$, $i^2 = -1$, $i^3 = -i$, $i^4 = 1$!`
+              shortcut: r`<strong>Simetria e momentos em $\varphi(t)$:</strong> $X \stackrel{d}{=} -X \iff \varphi_X(t)$ é real e par! E para momentos, $E[X^k] = \varphi^{(k)}(0)/i^k$ (na Cauchy $\varphi(t)=e^{-|t|}$ não é derivável em $0$, logo $E[X]$ não existe).`
             },
             example: {
               title: 'Exemplo Guiado · Média Amostral da Cauchy via FC',
@@ -1922,7 +1920,7 @@
                     r`Portanto $\varphi_{-X}(t) = \varphi_X(-t) = \overline{\varphi_X(t)} = \varphi_X(t)$, e pela unicidade $X \stackrel{d}{=} -X$.`
                   ],
                   pitfalls: r`Não use argumentos baseados em $E[X] = 0$, pois variáveis simétricas (como a Cauchy) podem nem ter esperança finita!`,
-                  shortcut: r`Para momentos via $\varphi(t)$: expanda $\varphi(t) = 1 + i E[X]t - \frac{E[X^2]}{2!}t^2 + \dots$ — o sinal de $t^2$ já vem com menos porque $i^2 = -1$!`
+                  shortcut: r`Se todas as $\varphi_{X_n}(t)$ são reais, o limite pontual $\varphi_X(t)$ também é real $\implies$ parte imaginária nula $\implies X$ é simétrica em $0$!`
                 }
               },
               {
@@ -1948,7 +1946,7 @@
                     r`Logo não há contradição: o teorema só garante a ida ($X \perp Y \implies \varphi_{X+Y}=\varphi_X\varphi_Y$), nunca a volta.`
                   ],
                   pitfalls: r`Usar a fatoração de $\varphi_{X+Y}$ para "provar" que duas variáveis são independentes é um erro grave — só vale com a FC conjunta $\varphi_{X,Y}(s,t) = \varphi_X(s)\varphi_Y(t)$ para todo $(s,t)$.`,
-                  shortcut: r`$\varphi(t) = \cos t = 1 - t^2/2 + \dots$: como $t$ não aparece, $E[X]=0$, e $-t^2/2$ dá $E[X^2] = 1$ (Bernoulli simétrica em $\{-1, +1\}$!).`
+                  shortcut: r`Na Cauchy, $X + X = 2X$ fatora $\varphi_{2X}(t) = \varphi_X(t)^2$ mesmo com $X$ e $X$ totalmente dependentes — ótimo contraexemplo!`
                 }
               }
             ]
@@ -1985,7 +1983,7 @@
                     r`Multiplicando pela constante $\lambda/2$, obtemos $\frac{\lambda}{2}\left(\frac{1}{\lambda-it} + \frac{1}{\lambda+it}\right)$.`
                   ],
                   pitfalls: r`Subtrair as duas frações em vez de somar daria uma função puramente imaginária, impossível para uma densidade simétrica.`,
-                  shortcut: r`$P(X=1)=P(X=-1)=1/2 \implies \varphi(t) = \frac{e^{it}+e^{-it}}{2} = \cos t$ pela fórmula de Euler!`
+                  shortcut: r`Sempre que houver $|x|$ na integral da Laplace, quebre em $(-\infty, 0)$ (onde $|x|=-x$) e $(0, \infty)$ (onde $|x|=x$).`
                 }
               },
               {
@@ -2010,7 +2008,7 @@
                     r`Note que em $t=0$ vale $\lambda^2/\lambda^2 = 1$, e é real e par.`
                   ],
                   pitfalls: r`Trocar $i^2 = -1$ por $+1$ gera $\lambda^2 - t^2$ no denominador, que explodiria em $t = \lambda$ (violando $|\varphi|\le 1$).`,
-                  shortcut: r`Para $S_n = \sum X_k$, multiplique $\cos(t)$ $n$ vezes: $\varphi_{S_n}(t) = \cos^n(t)$!`
+                  shortcut: r`Some $\frac{1}{\lambda-it} + \frac{1}{\lambda+it} = \frac{2\lambda}{\lambda^2 + t^2}$: a parte imaginária $it$ cancela e o $2$ simplifica com $\lambda/2$!`
                 }
               },
               {
@@ -2036,7 +2034,7 @@
                     r`Como coincide com a FC da $\text{Laplace}(0,1/\lambda)$, o Teorema da Unicidade garante que têm a mesma distribuição.`
                   ],
                   pitfalls: r`Subtrair as FCs ($\varphi_Z - \varphi_W$) ou ignorar o sinal em $\varphi_{-W}(t) = \varphi_W(-t)$ são erros comuns.`,
-                  shortcut: r`Em $\bar{X}_n/\sigma\sqrt{n}$, use expansão de Taylor $\cos(t/\sqrt{n}) \approx 1 - \frac{t^2}{2n}$, logo $(1 - t^2/2n)^n \to e^{-t^2/2}$ (TCL em 2 linhas!).`
+                  shortcut: r`Diferença $Z - W$ de independentes: $\varphi_{Z-W}(t) = \varphi_Z(t)\varphi_W(-t) = \frac{\lambda}{\lambda-it}\cdot\frac{\lambda}{\lambda+it} = \frac{\lambda^2}{\lambda^2+t^2}$!`
                 }
               }
             ]
@@ -2061,7 +2059,7 @@
               body: r`<p>Dizemos que $Y_n \stackrel{P}{\to} c$ se, para todo $\varepsilon > 0$, $\lim_{n\to\infty} P(|Y_n - c| > \varepsilon) = 0$.</p>
               <p>Duas vias principais para provar: (1) calcular $P(|Y_n - c| > \varepsilon)$ diretamente quando conhecemos a FDC de $Y_n$; ou (2) usar Chebyshev quando conhecemos média e variância ($E[Y_n] \to c$ e $\text{Var}(Y_n) \to 0$).</p>`,
               intuition: r`Convergência em probabilidade significa que a massa de probabilidade se concentra cada vez mais numa faixa estreita $(c-\varepsilon, c+\varepsilon)$ quando $n$ cresce.`,
-              shortcut: r`<strong>Momentos por $\varphi(t)$:</strong> $E[X^k] = \frac{\varphi^{(k)}(0)}{i^k}$, lembrando que $i^1 = i$, $i^2 = -1$, $i^3 = -i$, $i^4 = 1$!`
+              shortcut: r`<strong>Convergência em $P$ em 2 passos:</strong> se $E[Y_n] \to c$ e $\text{Var}(Y_n) \to 0$, aplique Chebyshev ($P(|Y_n-c| > \varepsilon) \le \text{Var}/\varepsilon^2 \to 0$) e pronto!`
             },
             example: {
               title: 'Exemplo Guiado · Yₙ = Xₙ / log n com Xₙ ~ Exp(1)',
@@ -2091,7 +2089,7 @@
                     r`Como $0 < 1 - \varepsilon < 1$, $(1-\varepsilon)^n \to 0$ quando $n \to \infty$, logo $Y_n \stackrel{P}{\to} 0$.`
                   ],
                   pitfalls: r`Não confunda $Y_n$ (que vai a $0$ em $P$) com $n Y_n$ (que cresce de volta e converge em distribuição para $\text{Exp}(1)$!).`,
-                  shortcut: r`A seta $\stackrel{q.c.}{\to}$ é a mais forte; convergência em distribuição ($\stackrel{d}{\to}$) é a mais fraca — só implica $\stackrel{P}{\to}$ quando o limite é uma CONSTANTE!`
+                  shortcut: r`Como $Y_n = \min X_i \ge 0$, $\{|Y_n| > \varepsilon\} = \{Y_n > \varepsilon\} \implies P(Y_n > \varepsilon) = (1-\varepsilon)^n \to 0$ em 1 linha!`
                 }
               },
               {
@@ -2118,7 +2116,7 @@
                     r`Pela independência, $\text{Var}(\bar{X}_n) = \frac{1}{n^2}\sum_{k=1}^n 1 = \frac{1}{n}$. Por Chebyshev, $P(|\bar{X}_n| > \varepsilon) \le \frac{1}{n\varepsilon^2} \to 0$.`
                   ],
                   pitfalls: r`As $X_k$ não são identicamente distribuídas, então a LGN para casos iid não pode ser citada diretamente — Chebyshev resolve!`,
-                  shortcut: r`Exemplo da máquina de escrever (sequência que passa por todo $[0,1]$ diminuindo de largura): converge em probabilidade (e $L^r$) para $0$, mas não converge em nenhum ponto!`
+                  shortcut: r`Chebyshev na média $\bar{X}_n$: se $E[X_k]=0$ e $\text{Var}(X_k) = 1$ constante, $\text{Var}(\bar{X}_n) = \frac{n}{n^2} = \frac{1}{n} \to 0 \implies \bar{X}_n \stackrel{P}{\to} 0$!`
                 }
               }
             ]
@@ -2134,7 +2132,7 @@
                 <li><strong>2º Lema de Borel-Cantelli</strong>: se $\sum P(A_n) = \infty$ <strong>e os $A_n$ são independentes</strong>, então $P(A_n \text{ i.v.}) = 1$.</li>
               </ul>`,
               intuition: r`Quando você tiver eventos independentes com probabilidade $1/n$ (série harmônica diverge) vs $1/n^2$ (série converge), pense imediatamente em Borel-Cantelli!`,
-              shortcut: r`<strong>LGN em 3 segundos:</strong> quer provar $\bar{X}_n \stackrel{P}{\to} \mu$ quando $\text{Var}(X_i) = \sigma^2 < \infty$? Cheque que $E[\bar{X}_n]=\mu$ e $\text{Var}(\bar{X}_n)=\sigma^2/n \to 0$ (Chebyshev)!`
+              shortcut: r`<strong>Escada e Borel-Cantelli:</strong> $\text{q.c.} \implies P \implies D$ (volta $D \implies P$ só para constante!). Se $\sum P(A_n) < \infty \implies$ q.c. pelo 1º Lema; se independentes e $\sum P(A_n) = \infty \implies$ falha q.c. pelo 2º Lema.`
             },
             example: {
               title: 'Exemplo Guiado · Uniformes U[0, aₙ] e o evento {Xₙ < 1}',
@@ -2165,7 +2163,7 @@
                     r`Como $X_n \perp X$ e $X$ não é degenerada, $P(|X_n - X| > \varepsilon)$ não converge para $0$, logo não converge em $P$.`
                   ],
                   pitfalls: r`Assumir que $D \implies P$ sempre vale (só vale quando o limite é uma constante $c$!).`,
-                  shortcut: r`Se $E[X_n] = c$ e $\text{Var}(X_n) \to 0$, então $X_n \stackrel{L^2}{\to} c \implies X_n \stackrel{P}{\to} c$ imediatamente!`
+                  shortcut: r`Variáveis independentes que convergem em distribuição para variável não-constante ($X \sim \text{Exp}(2)$) NUNCA convergem em probabilidade!`
                 }
               },
               {
@@ -2192,7 +2190,7 @@
                     r`Logo $X_n$ continua saltando para $1$ infinitas vezes e não converge q.c. para $0$.`
                   ],
                   pitfalls: r`Confundir $\lim 1/n = 0$ com $\sum 1/n < \infty$ é o erro que leva a achar que converge quase certamente.`,
-                  shortcut: r`Na LGN fraca, variância finita $\sigma^2 < \infty$ basta via Chebyshev ($\text{Var}(\bar{X}_n) = \sigma^2/n \to 0$); e pela LGN de Khinchin basta $E|X_1| < \infty$!`
+                  shortcut: r`Padrão clássico ($P(X_n=1)=1/n$ independentes): $1/n \to 0 \implies$ converge em $P$, mas $\sum 1/n = \infty \implies$ falha q.c. pelo 2º Lema de Borel-Cantelli!`
                 }
               }
             ]
@@ -2208,7 +2206,7 @@
                 <li><strong>Método Delta</strong>: se $\sqrt{n}(\bar{X}_n-\mu)\stackrel{D}{\to} N(0,\sigma^2)$, então $\sqrt{n}(g(\bar{X}_n)-g(\mu))\stackrel{D}{\to} N(0, [g'(\mu)]^2\sigma^2)$.</li>
               </ul>`,
               intuition: r`Para limites quase certos de produtos como $(\prod X_k)^{1/n}$, aplique $\ln$ para transformar o produto em uma média aritmética e use a LFGN!`,
-              shortcut: r`<strong>Slutsky vs. Mapeamento Contínuo:</strong> 1 sequência convergindo + função contínua $g$ = <strong>Mapeamento Contínuo</strong>; 2 sequências ($X_n \stackrel{d}{\to} X$ e $Y_n \stackrel{P}{\to} c$) = <strong>Slutsky</strong>!`
+              shortcut: r`<strong>Slutsky vs. Mapeamento Contínuo (CMT):</strong> 1 sequência com função contínua $g$ = CMT; 2 sequências ($X_n \stackrel{D}{\to} X$ e $Y_n \stackrel{P}{\to} c$) = Slutsky! Para $P(S_n = k)$ no TCL, use $[k-0{,}5,\; k+0{,}5]$.`
             },
             example: {
               title: 'Exemplo Guiado · Método Delta com g(x) = √x',
@@ -2239,7 +2237,7 @@
                     r`Pela LFGN, $\ln G_n \stackrel{\text{q.c.}}{\to} -1$; pela continuidade de $e^u$, $G_n \stackrel{\text{q.c.}}{\to} e^{-1} \approx 0{,}3679$.`
                   ],
                   pitfalls: r`Responder $1/2$ (média aritmética) esquece a Desigualdade de Jensen: $e^{E[\ln X]} < E[X]$.`,
-                  shortcut: r`Teorema de Slutsky: $X_n \stackrel{d}{\to} X$ e $Y_n \stackrel{P}{\to} c \implies X_n Y_n \stackrel{d}{\to} c X$ e $X_n + Y_n \stackrel{d}{\to} X + c$!`
+                  shortcut: r`Média geométrica $(\prod X_k)^{1/n}$? Aplique $\ln$ para virar média aritmética $\frac{1}{n}\sum \ln X_k \stackrel{q.c.}{\to} E[\ln X_1] = -1$, e exponencie: $e^{-1}$!`
                 }
               },
               {
@@ -2265,7 +2263,7 @@
                     r`Com correção de continuidade: $P(49{,}5 \le S_{100} \le 50{,}5) \approx \Phi\left(\frac{50{,}5 - 40}{\sqrt{24}}\right) - \Phi\left(\frac{49{,}5 - 40}{\sqrt{24}}\right)$.`
                   ],
                   pitfalls: r`Avaliar diretamente $\Phi(10/\sqrt{24})$ daria $P(S_{100} \le 50)$, não a probabilidade pontual $P(S_{100} = 50)$.`,
-                  shortcut: r`Mapeamento Contínuo: $g$ contínua preserva $\stackrel{q.c.}{\to}$, $\stackrel{P}{\to}$ e $\stackrel{d}{\to}$!`
+                  shortcut: r`Probabilidade pontual $P(S_{100} = 50)$ na Binomial via TCL: sempre aplique correção de continuidade $[49{,}5;\; 50{,}5]$!`
                 }
               }
             ]
@@ -2300,7 +2298,7 @@
                     r`Pela LFGN, $\bar{Z}_n \stackrel{\text{q.c.}}{\to} 2$ (que automaticamente implica $\stackrel{P}{\to} 2$ e $\stackrel{D}{\to} 2$).`
                   ],
                   pitfalls: r`Não confunda o parâmetro de taxa $\lambda = 1/2$ com a esperança $1/\lambda = 2$.`,
-                  shortcut: r`$S_n \stackrel{P}{\to} \sigma \implies \frac{\sigma}{S_n} \stackrel{P}{\to} 1$ (Mapeamento Contínuo para $g(x)=\sigma/x$)!`
+                  shortcut: r`Amostra iid com $E[Z_1] = 2 < \infty$: a Lei Forte (LFGN) garante $\bar{Z}_n \stackrel{q.c.}{\to} 2$ (que já implica $P$ e $D$!).`
                 }
               },
               {
@@ -2326,7 +2324,7 @@
                     r`Por Slutsky, $V_n \stackrel{D}{\to} \frac{N(0,4)}{48} \sim N\left(0, \frac{4}{48^2}\right) = N\left(0, \frac{1}{576}\right)$.`
                   ],
                   pitfalls: r`Dividir a variância por $48$ em vez de $48^2$ esquece que $\text{Var}(X/c) = \text{Var}(X)/c^2$.`,
-                  shortcut: r`Produto de ($Z_n \stackrel{d}{\to} N(0,1)$) por ($Y_n \stackrel{P}{\to} 1$) cai direto no Teorema de Slutsky!`
+                  shortcut: r`Divida numerador e denominador por $n$: numerador vai a $N(0,4)$ pelo TCL, denominador vai à constante $E[Z_1^3] = 48$ pela LFGN $\implies$ Slutsky!`
                 }
               },
               {
@@ -2352,7 +2350,7 @@
                     r`Pelo Teorema de Lévy, $\varphi_{U_n}(t) \to \varphi_{N(0,64)}(t) = e^{-64t^2/2} = e^{-32t^2}$.`
                   ],
                   pitfalls: r`Esquecer o fator $1/2$ no expoente da FC da Normal daria $e^{-64t^2}$ em vez de $e^{-32t^2}$.`,
-                  shortcut: r`$n$ grande sem Normalidade: TCL + Slutsky $\implies$ use $N(0,1)$!`
+                  shortcut: r`No Método Delta para $g(x)=x^2$ em $\mu=2$: $g'(2)=4 \implies$ multiplique a variância assintótica $4$ por $4^2 = 16$, dando $N(0, 64)$!`
                 }
               }
             ]
@@ -2387,7 +2385,7 @@
                     r`Por Slutsky, $Z_n \stackrel{D}{\to} \frac{N(0,1)}{1} = N(0,1)$.`
                   ],
                   pitfalls: r`Dividir apenas por $\sqrt{n}$ (sem o $\sqrt{2}$) daria $N(0,2)/\sqrt{2}$, que no fim também simplifica para $N(0,1)$.`,
-                  shortcut: r`Para $X_n = n\mathbb{I}_{(0, 1/n)}(U)$: $P(X_n \neq 0) = 1/n \to 0$, logo $X_n \stackrel{P}{\to} 0$!`
+                  shortcut: r`Divida em cima e embaixo por $\sqrt{2n}$: $\frac{\sum X_i/\sqrt{2n}}{\sqrt{\frac{1}{2n}\sum X_i^2}} \implies \frac{N(0,1)}{\sqrt{1}} = N(0,1)$ por Slutsky!`
                 }
               },
               {
@@ -2409,11 +2407,11 @@
                 explanation: {
                   idea: r`Separar $\ln(2x/\theta) = \ln x + \ln(2/\theta)$ evita errar a regra da cadeia na derivada.`,
                   steps: [
-                    r`<strong>Passo 1 (Calcular $E[X_n]$):</strong> $X_n$ vale $n$ em $(0, 1/n)$ (comprimento $1/n$) e $0$ fora, logo $E[X_n] = n \cdot \frac{1}{n} = 1$ para TODO $n$.`,
-                    r`<strong>Passo 2 (Comparar com $E[0] = 0$):</strong> Como $E[|X_n - 0|] = E[X_n] = 1 \not\to 0$, $X_n$ NÃO converge em $L^1$ (nem em $L^2$) para $0$!`
+                    r`<strong>Passo 1 (Calcular $g(\mu)$):</strong> Como $\mu = \theta/2$ e $g(x) = \ln(2x/\theta)$, substituindo temos $g(\theta/2) = \ln\left(\frac{2(\theta/2)}{\theta}\right) = \ln(1) = 0$.`,
+                    r`<strong>Passo 2 (Derivar $g(x)$ em $\mu$):</strong> Escrevendo $g(x) = \ln x + \ln(2/\theta)$, temos $g'(x) = \frac{1}{x}$, logo $g'(\theta/2) = \frac{1}{\theta/2} = \frac{2}{\theta}$.`
                   ],
                   pitfalls: r`Esquecer de inverter $\theta/2$ para $2/\theta$ é um deslize clássico.`,
-                  shortcut: r`Pico de altura $n$ e largura $1/n$ mantém área $n \cdot (1/n) = 1$ constante $\implies$ nunca converge em $L^1$!`
+                  shortcut: r`Separe $\ln(2x/\theta) = \ln x + \ln(2/\theta)$ antes de derivar: assim $g'(x) = 1/x$ sai instantâneo sem errar a regra da cadeia!`
                 }
               },
               {
@@ -2438,7 +2436,7 @@
                     r`Portanto $Y_n \stackrel{D}{\to} N(0, 1/3)$.`
                   ],
                   pitfalls: r`Esquecer de elevar $g'(\mu)$ ao quadrado daria $\frac{2}{\theta}\cdot\frac{\theta^2}{12} = \frac{\theta}{6}$, mantendo $\theta$ indevidamente.`,
-                  shortcut: r`Se a região $\{X_n \neq 0\} = (0, 1/n)$ vai encolhendo encaixada até $\emptyset$, cada $\omega > 0$ zera para sempre $\implies \stackrel{q.c.}{\to} 0$!`
+                  shortcut: r`No Método Delta, $[g'(\theta/2)]^2 \sigma^2 = (4/\theta^2)(\theta^2/12) = 1/3$: o parâmetro $\theta$ cancela completamente!`
                 }
               }
             ]
@@ -2530,7 +2528,7 @@
               r`Como o intervalo possível de $Y$ muda conforme $X$, as variáveis são dependentes.`
             ],
             pitfalls: r`Olhar apenas para o produto $xy$ sem checar as desigualdades do suporte leva à conclusão errada de independência.`,
-                  shortcut: r`Fatorou $f(x,y) = g(x)h(y)$ num retângulo? Independentes. O suporte é um triângulo? Dependentes na hora!`
+                  shortcut: r`Suporte triangular ($0 < x < y < 1$) $\implies$ dependentes sem fazer nenhuma integral!`
           }
         },
         {
@@ -2549,11 +2547,11 @@
           explanation: {
             idea: r`Independência é uma propriedade da distribuição conjunta $P(U=u,V=v) = P(U=u)P(V=v)$, não da aparência algébrica das fórmulas.`,
             steps: [
-                    r`<strong>Passo 1 (Contar o nº de parâmetros livres):</strong> O Jacobiano mede como o elemento de área $dx\,dy$ estica ou comprime ao virar $du\,dv$.`,
-                    r`<strong>Passo 2 (Sem o módulo $|\det J|$):</strong> Um determinante negativo produziria densidade negativa $f_{U,V}(u,v) < 0$, violando os axiomas da probabilidade!`
+                    r`<strong>Passo 1 (Analisar o caso clássico):</strong> Tome $X, Y \in \{-1, 1\}$ independentes com prob. $1/2$ cada, e defina $U = X$ e $V = XY$.`,
+                    r`<strong>Passo 2 (Checar a conjunta):</strong> Para quaisquer $u, v \in \{-1, 1\}$, $P(U=u, V=v) = P(X=u)P(Y=v/u) = \frac{1}{2}\cdot\frac{1}{2} = \frac{1}{4} = P(U=u)P(V=v)$, provando que podem ser independentes!`
                   ],
             pitfalls: r`Confundir "dependência funcional" (fórmula) com "dependência estatística" é um erro conceitual comum.`,
-                  shortcut: r`Densidade NUNCA pode ser negativa — o módulo $|J|$ garante mudança de área positiva!`
+                  shortcut: r`Mesma fórmula/variável de origem não impede independência: teste sempre $P(U=u, V=v) = P(U=u)P(V=v)$!`
           }
         },
         {
@@ -2576,7 +2574,7 @@
               r`Na volta, para $X \sim N(0,1)$ e $Y = X^2$, $\text{Cov}(X,Y) = E[X^3] - 0 = 0$, mesmo $Y$ sendo função determinística de $X$!`
             ],
             pitfalls: r`A equivalência $\text{Cov}=0 \iff \text{Independência}$ só vale quando $(X,Y)$ tem distribuição Normal Bivariada.`,
-                  shortcut: r`$\text{Cov}=0$ só mede relação LINEAR; em $Y = X^2$ (parábola simétrica), $\text{Cov}(X, X^2)=0$ mas $Y$ depende totalmente de $X$!`
+                  shortcut: r`$\text{Cov}=0$ só mede relação LINEAR; em $Y = X^2$ (parábola simétrica), $\text{Cov}(X, X^2)=0$ mesmo com dependência total!`
           }
         },
         {
@@ -2599,7 +2597,7 @@
               r`As desigualdades do domínio original (ex: $0 < x < 1, 0 < y < 1$) devem ser reescritas em $u$ e $v$.`
             ],
             pitfalls: r`Muitos erros em provas acontecem integrando $f_{U,V}$ nos limites errados por não desenhar/traduzir o novo suporte.`,
-                  shortcut: r`Cauchy não tem média finita — logo a Lei dos Grandes Números NÃO se aplica e $\bar{X}_n$ nunca estabiliza!`
+                  shortcut: r`Densidade NUNCA pode ser negativa — o módulo $|J|$ garante fator positivo de área e o novo suporte fixa os limites!`
           }
         },
         {
@@ -2622,7 +2620,7 @@
               r`Logo $Y_1 \sim \text{Exp}(2\lambda)$, com média $1/(2\lambda) < 1/\lambda$.`
             ],
             pitfalls: r`Não confunda série (mínimo $\to \text{Exp}(2\lambda)$) com paralelo (máximo) ou standby (soma $\to \text{Gama}(2,\lambda)$).`,
-                  shortcut: r`$\stackrel{d}{\to}$ garante apenas que as curvas FDA convergem; $\stackrel{P}{\to}$ exige que $X_n$ e $X$ fiquem próximos na mesma realização!`
+                  shortcut: r`Sistema em série = mínimo $Y_1 = \min X_i$: na $\text{Exp}(\lambda)$ iid, a taxa soma para $2\lambda$ e a média cai pela metade!`
           }
         },
         {
@@ -2641,11 +2639,11 @@
           explanation: {
             idea: r`A Fórmula EVA decompõe a variabilidade total em variabilidade "dentro dos grupos" ($E[\text{Var}]$) + variabilidade "entre grupos" ($\text{Var}(E)$).`,
             steps: [
-                    r`<strong>Passo 1 (Aplicar a Lei EVA):</strong> $\text{Var}(Y) = E[\text{Var}(Y\mid X)] + \text{Var}(E[Y\mid X])$.`,
-                    r`<strong>Passo 2 (Interpretar):</strong> Mesmo que a média condicional $E[Y\mid X]$ seja constante ($\text{Var}(E[Y\mid X])=0$), ainda existe a variância média dentro de cada grupo $E[\text{Var}(Y\mid X)]$!`
+                    r`<strong>Passo 1 (Interpretar a Lei EVA):</strong> Na decomposição $\text{Var}(Y) = E[\text{Var}(Y\mid X)] + \text{Var}(E[Y\mid X])$, cada valor $X=x$ define um subgrupo com média $E[Y\mid X=x]$.`,
+                    r`<strong>Passo 2 (Significado do segundo termo):</strong> $\text{Var}(E[Y\mid X])$ mede o quanto essas médias condicionais oscilam quando $X$ varia — isto é, a variabilidade entre os cenários/grupos de $X$.`
                   ],
             pitfalls: r`Se $\text{Var}(E[Y|X]) = 0$, isso significa que a média condicional é constante (não depende de $X$).`,
-                  shortcut: r`Variância total = variância DENTRO dos grupos + variância ENTRE as médias dos grupos!`
+                  shortcut: r`Na Fórmula EVA, $\text{Var}(Y) = \text{variância DENTRO dos grupos } (E[\text{Var}]) + \text{variância ENTRE as médias dos grupos } (\text{Var}(E))$!`
           }
         },
         {
@@ -2668,7 +2666,7 @@
               r`Como os limites laterais diferem, $\varphi'(0)$ não existe — consistente com $\int_{-\infty}^\infty \frac{|x|}{\pi(1+x^2)}\,dx = \infty$.`
             ],
             pitfalls: r`A Função Característica sempre existe para toda VA (ao contrário da FGM), mas suas derivadas em $0$ só existem quando os respectivos momentos são finitos.`,
-                  shortcut: r`Slutsky precisa que uma das sequências convirja para uma CONSTANTE ($Y_n \stackrel{P}{\to} c$); se ambas forem aleatórias no limite, precisa da distribuição conjunta!`
+                  shortcut: r`Cauchy tem $\varphi(t) = e^{-|t|}$ com bico em $t=0$ (não derivável) $\iff$ não tem esperança finita ($E|X| = \infty$)!`
           }
         },
         {
@@ -2691,7 +2689,7 @@
               r`Como $F_X(x)$ vale $0$ em $5-\varepsilon$ e $1$ em $5+\varepsilon$ (pontos de continuidade), ambos os termos vão a $0$.`
             ],
             pitfalls: r`Note que $D \implies P$ quando o limite é constante, mas ainda NÃO implica convergência quase certa sem hipótese adicional.`,
-                  shortcut: r`Pense em $\frac{1}{n}\sum X_i$ vs $Z$: LGN dá convergência para $\mu$ (número fixo), TCL dá convergência em distribuição para $N(0,1)$ (curva)!`
+                  shortcut: r`Convergência em distribuição para uma CONSTANTE ($X_n \stackrel{D}{\to} 5$) é o único caso em que $D \implies P$ vale de volta!`
           }
         }
       ]

@@ -135,6 +135,12 @@
               '<div>' + explanation.pitfalls + '</div>' +
             '</div>'
           : '') +
+        (explanation.shortcut
+          ? '<div class="solution-section solution-shortcut">' +
+              '<div class="solution-section-title">⚡ Atalho de Velocidade</div>' +
+              '<div>' + explanation.shortcut + '</div>' +
+            '</div>'
+          : '') +
       '</div>'
     );
   }
@@ -297,6 +303,7 @@
           '<div class="concept-body">' + (concept.body || '') + '</div>' +
           (concept.intuition ? '<div class="callout callout-info"><strong>Intuição</strong>' + concept.intuition + '</div>' : '') +
           (concept.warning ? '<div class="callout callout-warn"><strong>Cuidado de Prova</strong>' + concept.warning + '</div>' : '') +
+          (concept.shortcut ? '<div class="callout callout-shortcut"><strong>⚡ Atalho de Prova</strong>' + concept.shortcut + '</div>' : '') +
         '</article>';
 
       var vizSlot = curStep.visualizer ? '<div id="module-visualizer-slot"></div>' : '';
@@ -451,6 +458,33 @@
       return '<tr><td><strong>' + row.question + '</strong></td><td>' + row.answer + '</td></tr>';
     }).join('');
 
+    var shortcutsHtml = '';
+    if (sum.shortcuts && sum.shortcuts.length) {
+      var filteredShortcuts = sum.shortcuts.filter(function (s) {
+        return !q ||
+          (s.title && s.title.toLowerCase().includes(q)) ||
+          (s.trigger && s.trigger.toLowerCase().includes(q)) ||
+          (s.trick && s.trick.toLowerCase().includes(q)) ||
+          (s.example && s.example.toLowerCase().includes(q));
+      });
+      shortcutsHtml =
+        '<div class="phase-divider"><span>⚡ Atalhos de Velocidade & Truques de Prova</span></div>' +
+        (filteredShortcuts.length
+          ? '<div class="shortcuts-grid">' +
+              filteredShortcuts.map(function (s) {
+                return (
+                  '<article class="shortcut-card">' +
+                    '<h4>' + s.title + '</h4>' +
+                    '<div class="shortcut-trigger"><strong>Quando usar:</strong> ' + s.trigger + '</div>' +
+                    '<div class="shortcut-trick">' + s.trick + '</div>' +
+                    (s.example ? '<div class="shortcut-example"><strong>Exemplo relâmpago:</strong> ' + s.example + '</div>' : '') +
+                  '</article>'
+                );
+              }).join('') +
+            '</div>'
+          : '<div class="callout">Nenhum atalho encontrado para esse filtro.</div>');
+    }
+
     var cardsHtml = '';
     if (sum.cards) {
       cardsHtml = '<div class="cards-grid">' + sum.cards.filter(function (c) {
@@ -530,6 +564,7 @@
           '<thead><tr><th>Situação na Prova</th><th>Ferramenta / Caminho</th></tr></thead>' +
           '<tbody>' + (treeRows || '<tr><td colspan="2">Nenhum item encontrado para esse filtro.</td></tr>') + '</tbody>' +
         '</table></div>' +
+        shortcutsHtml +
         cardsHtml +
         extraTables +
       '</div>'

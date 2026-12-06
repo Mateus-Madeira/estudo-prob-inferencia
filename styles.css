@@ -646,6 +646,15 @@ button, input, select {
   background: var(--info-soft);
 }
 
+.callout.callout-shortcut {
+  border-left-color: var(--success);
+  background: var(--success-soft);
+}
+
+.callout.callout-shortcut strong {
+  color: var(--success);
+}
+
 .callout strong {
   display: block;
   margin-bottom: 0.25rem;
@@ -1191,4 +1200,54 @@ table.summary-table th {
   display: flex;
   justify-content: flex-end;
   margin-top: 0.65rem;
+}
+
+.solution-section.solution-shortcut {
+  border-left: 3px solid var(--success);
+  background: color-mix(in srgb, var(--success-soft) 55%, var(--bg-elevated));
+}
+
+.solution-section.solution-shortcut .solution-section-title {
+  color: var(--success);
+}
+
+.shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.shortcut-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--success);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.shortcut-card h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.shortcut-trigger {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.shortcut-trick {
+  font-size: 0.91rem;
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--success);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+}
+
+.shortcut-example {
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }

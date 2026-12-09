@@ -1,6 +1,7 @@
 (function () {
   var appEl = document.getElementById('app');
   var summarySearchQuery = '';
+  var examSearchQuery = '';
 
   function renderMath(root) {
     if (typeof window.renderMathInElement === 'function' && root) {
@@ -644,6 +645,128 @@
     );
   }
 
+  function renderTheoryCardHtml(t) {
+    if (!t) return '';
+    return (
+      '<div class="theory-drawer-card" data-theory-card="' + t.id + '">' +
+        '<div class="theory-drawer-head">' +
+          '<strong>' + t.label + '</strong>' +
+          '<span class="badge badge-accent">' + (t.category || 'Teoria') + '</span>' +
+        '</div>' +
+        '<div class="theory-drawer-row"><strong>Fórmula / Definição:</strong> ' + t.formula + '</div>' +
+        '<div class="theory-drawer-row"><strong>Condições exigidas:</strong> ' + t.conditions + '</div>' +
+        '<div class="theory-drawer-tip"><strong>💡 Como aplicar aqui:</strong> ' + t.tip + '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderExamsTab(discData, st) {
+    var data = discData.solvedExams;
+    var booklets = data.booklets || [];
+    var theoryBank = data.theoryBank || {};
+    var activeId = st.activeExamBooklet || (booklets[0] && booklets[0].id);
+    var booklet = booklets.find(function (b) { return b.id === activeId; }) || booklets[0];
+    var q = examSearchQuery.trim().toLowerCase();
+
+    var switcherHtml =
+      '<div class="booklet-switcher">' +
+        booklets.map(function (b) {
+          var cls = b.id === booklet.id ? 'booklet-pill active' : 'booklet-pill';
+          return '<button class="' + cls + '" data-select-booklet="' + b.id + '">' + b.shortTitle + '</button>';
+        }).join('') +
+      '</div>';
+
+    var questionsHtml = (booklet.questions || []).map(function (qu) {
+      var filteredItems = (qu.items || []).filter(function (it) {
+        if (!q) return true;
+        var hay = (qu.title + ' ' + qu.statement + ' ' + it.label + ' ' + it.prompt + ' ' + (it.finalAnswer || '')).toLowerCase();
+        var thHit = (it.theoryIds || []).some(function (tid) {
+          var t = theoryBank[tid];
+          return t && t.label.toLowerCase().includes(q);
+        });
+        return hay.includes(q) || thHit;
+      });
+      if (!filteredItems.length) return '';
+
+      var itemsHtml = filteredItems.map(function (it) {
+        var bulletsHtml = (it.theoryIds || []).map(function (tid) {
+          var t = theoryBank[tid];
+          if (!t) return '';
+          return (
+            '<button type="button" class="theory-bullet-btn" data-theory-item="' + it.id + '" data-theory-id="' + tid + '">' +
+              '<span class="theory-bullet-dot">•</span>' +
+              '<span>' + t.label + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        var allTheoryHtml = (it.theoryIds || []).map(function (tid) {
+          return renderTheoryCardHtml(theoryBank[tid]);
+        }).join('');
+
+        return (
+          '<article class="exam-item-card" id="exam-item-' + it.id + '">' +
+            '<div class="question-header">' +
+              '<span class="badge badge-accent">' + it.label + '</span>' +
+              '<div class="exam-item-actions">' +
+                ((it.theoryIds && it.theoryIds.length > 1)
+                  ? '<button type="button" class="btn btn-sm" data-theory-all="' + it.id + '">📚 Abrir toda a teoria</button>'
+                  : '') +
+                '<button type="button" class="btn btn-sm btn-primary exam-solution-toggle" data-toggle-sol="' + it.id + '">👁️ Ver Resolução Passo a Passo</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="exam-item-prompt">' + it.prompt + '</div>' +
+            '<div class="theory-strip">' +
+              '<div class="theory-strip-label">🎯 Teoria necessária para responder (clique nos bullets):</div>' +
+              '<div class="theory-bullets">' + bulletsHtml + '</div>' +
+              '<div class="theory-drawer" data-theory-drawer="' + it.id + '" hidden>' + allTheoryHtml + '</div>' +
+            '</div>' +
+            '<div class="exam-solution-panel" data-sol-panel="' + it.id + '" hidden>' +
+              (it.finalAnswer
+                ? '<div class="solution-final-answer"><strong>✅ Resposta / Conclusão Final:</strong> ' + it.finalAnswer + '</div>'
+                : '') +
+              renderSolutionHtml(it.explanation) +
+              (it.svg || '') +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+
+      return (
+        '<section class="exam-question-group">' +
+          '<div class="question-header">' +
+            '<h3 style="margin:0">' + qu.number + ' · ' + qu.title + '</h3>' +
+            '<span class="badge">' + filteredItems.length + (filteredItems.length === 1 ? ' item' : ' itens') + '</span>' +
+          '</div>' +
+          '<div class="complex-statement">' +
+            '<div class="complex-statement-kicker">📄 Enunciado Base</div>' +
+            '<div>' + qu.statement + '</div>' +
+          '</div>' +
+          '<div class="exam-items-list">' + itemsHtml + '</div>' +
+        '</section>'
+      );
+    }).join('');
+
+    return (
+      '<div style="display:flex; flex-direction:column; gap:1.3rem;">' +
+        '<section class="module-header">' +
+          '<span class="badge badge-accent">' + discData.code + ' · Resoluções Comentadas & Teoria Interativa</span>' +
+          '<h2>' + booklet.title + '</h2>' +
+          '<p>' + booklet.subtitle + '</p>' +
+        '</section>' +
+        switcherHtml +
+        '<div class="exams-toolbar">' +
+          '<input id="exam-search" class="search-input" type="text" placeholder="Filtrar questão ou teoria (ex: Lognormal, TRV, Pareto, Chebyshev, Escore...)" value="' + escapeHtml(examSearchQuery) + '" />' +
+          '<div class="exams-toolbar-btns">' +
+            '<button type="button" class="btn btn-sm" data-exams-expand-all>Expandir todas as resoluções</button>' +
+            '<button type="button" class="btn btn-sm" data-exams-collapse-all>Recolher todas</button>' +
+          '</div>' +
+        '</div>' +
+        (questionsHtml || '<div class="empty-state"><h3>Nenhum item encontrado</h3><p>Tente limpar o filtro de busca acima.</p></div>') +
+      '</div>'
+    );
+  }
+
   function renderReviewView(discData, st) {
     var wrong = window.StatStudy.getWrongQuestions(discData.key);
     var body = '';
@@ -697,10 +820,14 @@
               ? '<button class="tab-btn ' + (st.activeTab === 'interpretations' ? 'active' : '') + '" data-tab="interpretations">💡 Conceitos & Interpretações</button>'
               : '') +
             '<button class="tab-btn ' + (st.activeTab === 'summaries' ? 'active' : '') + '" data-tab="summaries">⚡ Resumos Rápidos</button>' +
+            (discData.solvedExams
+              ? '<button class="tab-btn ' + (st.activeTab === 'exams' ? 'active' : '') + '" data-tab="exams">📝 Resoluções & Teoria</button>'
+              : '') +
           '</nav>';
 
         if (st.activeTab === 'trail') html += renderTrailTab(discData, st);
         else if (st.activeTab === 'interpretations' && discData.interpretations) html += renderInterpretationsTab(discData, st);
+        else if (st.activeTab === 'exams' && discData.solvedExams) html += renderExamsTab(discData, st);
         else html += renderSummariesTab(discData);
       }
 
@@ -836,6 +963,115 @@
         var pos = searchInput.selectionStart;
         renderApp();
         var nextInput = document.getElementById('summary-search');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(pos, pos);
+        }
+      });
+    }
+
+    appEl.querySelectorAll('[data-select-booklet]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        window.StatStudy.setExamBooklet(el.getAttribute('data-select-booklet'));
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    appEl.querySelectorAll('[data-theory-item]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var itemId = btn.getAttribute('data-theory-item');
+        var tid = btn.getAttribute('data-theory-id');
+        var drawer = appEl.querySelector('[data-theory-drawer="' + itemId + '"]');
+        if (!drawer) return;
+        var wasActive = btn.classList.contains('is-active');
+        var allBtns = appEl.querySelectorAll('[data-theory-item="' + itemId + '"]');
+        allBtns.forEach(function (b) { b.classList.remove('is-active'); });
+        var cards = drawer.querySelectorAll('[data-theory-card]');
+        if (wasActive && !drawer.hasAttribute('hidden')) {
+          drawer.setAttribute('hidden', '');
+          cards.forEach(function (c) { c.style.display = 'none'; });
+          return;
+        }
+        btn.classList.add('is-active');
+        cards.forEach(function (c) {
+          c.style.display = (c.getAttribute('data-theory-card') === tid) ? '' : 'none';
+        });
+        drawer.removeAttribute('hidden');
+        renderMath(drawer);
+      });
+    });
+
+    appEl.querySelectorAll('[data-theory-all]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var itemId = btn.getAttribute('data-theory-all');
+        var drawer = appEl.querySelector('[data-theory-drawer="' + itemId + '"]');
+        if (!drawer) return;
+        var allBtns = appEl.querySelectorAll('[data-theory-item="' + itemId + '"]');
+        var cards = drawer.querySelectorAll('[data-theory-card]');
+        var allVisible = !drawer.hasAttribute('hidden') && Array.prototype.every.call(cards, function (c) { return c.style.display !== 'none'; });
+        if (allVisible) {
+          drawer.setAttribute('hidden', '');
+          allBtns.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.textContent = '📚 Abrir toda a teoria';
+        } else {
+          cards.forEach(function (c) { c.style.display = ''; });
+          allBtns.forEach(function (b) { b.classList.add('is-active'); });
+          drawer.removeAttribute('hidden');
+          renderMath(drawer);
+          btn.textContent = '📚 Recolher teoria';
+        }
+      });
+    });
+
+    appEl.querySelectorAll('[data-toggle-sol]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var itemId = btn.getAttribute('data-toggle-sol');
+        var panel = appEl.querySelector('[data-sol-panel="' + itemId + '"]');
+        if (!panel) return;
+        if (panel.hasAttribute('hidden')) {
+          panel.removeAttribute('hidden');
+          renderMath(panel);
+          btn.textContent = '🙈 Ocultar Resolução';
+        } else {
+          panel.setAttribute('hidden', '');
+          btn.textContent = '👁️ Ver Resolução Passo a Passo';
+        }
+      });
+    });
+
+    var expandAllBtn = appEl.querySelector('[data-exams-expand-all]');
+    if (expandAllBtn) {
+      expandAllBtn.addEventListener('click', function () {
+        appEl.querySelectorAll('[data-sol-panel]').forEach(function (p) {
+          p.removeAttribute('hidden');
+          renderMath(p);
+        });
+        appEl.querySelectorAll('[data-toggle-sol]').forEach(function (b) {
+          b.textContent = '🙈 Ocultar Resolução';
+        });
+      });
+    }
+
+    var collapseAllBtn = appEl.querySelector('[data-exams-collapse-all]');
+    if (collapseAllBtn) {
+      collapseAllBtn.addEventListener('click', function () {
+        appEl.querySelectorAll('[data-sol-panel]').forEach(function (p) {
+          p.setAttribute('hidden', '');
+        });
+        appEl.querySelectorAll('[data-toggle-sol]').forEach(function (b) {
+          b.textContent = '👁️ Ver Resolução Passo a Passo';
+        });
+      });
+    }
+
+    var examSearchInput = document.getElementById('exam-search');
+    if (examSearchInput) {
+      examSearchInput.addEventListener('input', function () {
+        examSearchQuery = examSearchInput.value;
+        var pos = examSearchInput.selectionStart;
+        renderApp();
+        var nextInput = document.getElementById('exam-search');
         if (nextInput) {
           nextInput.focus();
           nextInput.setSelectionRange(pos, pos);

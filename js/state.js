@@ -13,6 +13,7 @@
       analise: 'a1'
     },
     activeStepByModule: {}, // moduleId -> stepIdx (0..steps.length para Fase 2)
+    activeExamBooklet: 'cad1',
     optionOrders: {}, // questionId -> [origIdx0, origIdx1, ...]
     answers: {}, // questionId -> { selectedIndex (orig), isCorrect, attempts, timestamp }
     hintsRevealed: {}, // questionId -> number (0..3)
@@ -41,6 +42,7 @@
         activeTab: parsed.activeTab || 'trail',
         activeModuleByDisc: Object.assign({}, defaultState.activeModuleByDisc, parsed.activeModuleByDisc || {}),
         activeStepByModule: parsed.activeStepByModule || {},
+        activeExamBooklet: parsed.activeExamBooklet || 'cad1',
         optionOrders: parsed.optionOrders || {},
         answers: parsed.answers || {},
         hintsRevealed: parsed.hintsRevealed || {},
@@ -218,6 +220,10 @@
     },
     setActiveStep: function (moduleId, stepIdx) {
       state.activeStepByModule[moduleId] = stepIdx;
+      saveState();
+    },
+    setExamBooklet: function (bookletId) {
+      state.activeExamBooklet = bookletId;
       saveState();
     },
     setReviewMode: function (flag) {
